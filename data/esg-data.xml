@@ -1,0 +1,813 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<esgDashboard version="2.0">
+  <indicators>
+    <indicator id="1">
+      <seq>1</seq>
+      <area>E</area>
+      <code>E-2</code>
+      <name>온실가스 배출량</name>
+      <detail>직접·간접 배출량(Scope 1,2) - 내부감축+외부감축</detail>
+      <unit>tCO2eq</unit>
+      <direction>하향 지향</direction>
+      <agg>합계</agg>
+      <period>연간(4분기 일괄)</period>
+      <target/>
+      <q1/>
+      <q2/>
+      <q3/>
+      <q4>542</q4>
+      <status>🔵 기록됨</status>
+      <dept>계약관리팀</dept>
+    </indicator>
+    <indicator id="2">
+      <seq>2</seq>
+      <area>E</area>
+      <code>E-3</code>
+      <name>에너지 사용량</name>
+      <detail>경유사용량</detail>
+      <unit>L</unit>
+      <direction>하향 지향</direction>
+      <agg>합계</agg>
+      <period>분기</period>
+      <target/>
+      <q1>271</q1>
+      <q2>494</q2>
+      <q3>130</q3>
+      <q4/>
+      <status>🔵 기록됨</status>
+      <dept>계약관리팀</dept>
+    </indicator>
+    <indicator id="3">
+      <seq>3</seq>
+      <area>E</area>
+      <code>E-3</code>
+      <name>에너지 사용량</name>
+      <detail>경유사용량</detail>
+      <unit>L</unit>
+      <direction>하향 지향</direction>
+      <agg>합계</agg>
+      <period>분기</period>
+      <target>100</target>
+      <q1>71</q1>
+      <q2>0</q2>
+      <q3>0</q3>
+      <q4/>
+      <status>🟢 달성</status>
+      <dept>운영관리팀</dept>
+    </indicator>
+    <indicator id="4">
+      <seq>4</seq>
+      <area>E</area>
+      <code>E-3</code>
+      <name>에너지 사용량</name>
+      <detail>휘발유 사용량</detail>
+      <unit>L</unit>
+      <direction>하향 지향</direction>
+      <agg>합계</agg>
+      <period>분기</period>
+      <target/>
+      <q1/>
+      <q2>102</q2>
+      <q3>60</q3>
+      <q4/>
+      <status>🔵 기록됨</status>
+      <dept>계약관리팀</dept>
+    </indicator>
+    <indicator id="5">
+      <seq>5</seq>
+      <area>E</area>
+      <code>E-3</code>
+      <name>에너지 사용량</name>
+      <detail>휘발유 사용량</detail>
+      <unit>L</unit>
+      <direction>하향 지향</direction>
+      <agg>합계</agg>
+      <period>분기</period>
+      <target/>
+      <q1/>
+      <q2/>
+      <q3/>
+      <q4/>
+      <status>⚪ 미입력</status>
+      <dept>운영관리팀</dept>
+    </indicator>
+    <indicator id="6">
+      <seq>6</seq>
+      <area>E</area>
+      <code>E-3</code>
+      <name>에너지 사용량</name>
+      <detail>전력 사용량</detail>
+      <unit>kWh</unit>
+      <direction>하향 지향</direction>
+      <agg>합계</agg>
+      <period>분기</period>
+      <target/>
+      <q1>258331</q1>
+      <q2>176773</q2>
+      <q3>243366</q3>
+      <q4/>
+      <status>🔵 기록됨</status>
+      <dept>계약관리팀</dept>
+    </indicator>
+    <indicator id="7">
+      <seq>7</seq>
+      <area>E</area>
+      <code>E-3</code>
+      <name>에너지 사용량</name>
+      <detail>전력 사용량</detail>
+      <unit>kWh</unit>
+      <direction>하향 지향</direction>
+      <agg>합계</agg>
+      <period>분기</period>
+      <target/>
+      <q1>1002120</q1>
+      <q2>549639</q2>
+      <q3>835889</q3>
+      <q4/>
+      <status>🔵 기록됨</status>
+      <dept>시설조경팀</dept>
+    </indicator>
+    <indicator id="8">
+      <seq>8</seq>
+      <area>E</area>
+      <code>E-3</code>
+      <name>에너지 사용량</name>
+      <detail>LNG(도시가스) 사용량</detail>
+      <unit>㎥</unit>
+      <direction>하향 지향</direction>
+      <agg>합계</agg>
+      <period>분기</period>
+      <target/>
+      <q1>10640</q1>
+      <q2>3244</q2>
+      <q3>3452</q3>
+      <q4/>
+      <status>🔵 기록됨</status>
+      <dept>계약관리팀</dept>
+    </indicator>
+    <indicator id="9">
+      <seq>9</seq>
+      <area>E</area>
+      <code>E-3</code>
+      <name>에너지 사용량</name>
+      <detail>LNG(도시가스) 사용량</detail>
+      <unit>㎥</unit>
+      <direction>하향 지향</direction>
+      <agg>합계</agg>
+      <period>분기</period>
+      <target/>
+      <q1>80695</q1>
+      <q2>21216</q2>
+      <q3>25401</q3>
+      <q4/>
+      <status>🔵 기록됨</status>
+      <dept>시설조경팀</dept>
+    </indicator>
+    <indicator id="10">
+      <seq>10</seq>
+      <area>E</area>
+      <code>E-3</code>
+      <name>에너지 사용량</name>
+      <detail>비재생 에너지(태양광)</detail>
+      <unit>kwh</unit>
+      <direction>하향 지향</direction>
+      <agg>합계</agg>
+      <period>분기</period>
+      <target/>
+      <q1>7824</q1>
+      <q2>10458</q2>
+      <q3>9116</q3>
+      <q4/>
+      <status>🔵 기록됨</status>
+      <dept>계약관리팀</dept>
+    </indicator>
+    <indicator id="11">
+      <seq>11</seq>
+      <area>E</area>
+      <code>E-3</code>
+      <name>에너지 사용량</name>
+      <detail>비재생 에너지(태양광)</detail>
+      <unit>TJ</unit>
+      <direction>하향 지향</direction>
+      <agg>합계</agg>
+      <period>분기</period>
+      <target/>
+      <q1>1944444</q1>
+      <q2>833333</q2>
+      <q3>1111111</q3>
+      <q4/>
+      <status>🔵 기록됨</status>
+      <dept>시설조경팀</dept>
+    </indicator>
+    <indicator id="12">
+      <seq>12</seq>
+      <area>E</area>
+      <code>E-3</code>
+      <name>에너지 사용량</name>
+      <detail>에너지 사용량</detail>
+      <unit>TJ</unit>
+      <direction>하향 지향</direction>
+      <agg>합계</agg>
+      <period>분기</period>
+      <target/>
+      <q1/>
+      <q2/>
+      <q3/>
+      <q4/>
+      <status>⚪ 미입력</status>
+      <dept>계약관리팀</dept>
+    </indicator>
+    <indicator id="13">
+      <seq>13</seq>
+      <area>E</area>
+      <code>E-3</code>
+      <name>에너지 사용량</name>
+      <detail>에너지 사용량</detail>
+      <unit>TJ</unit>
+      <direction>하향 지향</direction>
+      <agg>합계</agg>
+      <period>분기</period>
+      <target/>
+      <q1>1991667</q1>
+      <q2>866</q2>
+      <q3>4.553</q3>
+      <q4/>
+      <status>🔵 기록됨</status>
+      <dept>시설조경팀</dept>
+    </indicator>
+    <indicator id="14">
+      <seq>14</seq>
+      <area>E</area>
+      <code>E-4</code>
+      <name>재생에너지 사용 비율</name>
+      <detail>재생에너지 사용 비율</detail>
+      <unit>%</unit>
+      <direction>상향 지향</direction>
+      <agg>평균</agg>
+      <period>분기</period>
+      <target/>
+      <q1/>
+      <q2/>
+      <q3/>
+      <q4/>
+      <status>⚪ 미입력</status>
+      <dept>계약관리팀</dept>
+    </indicator>
+    <indicator id="15">
+      <seq>15</seq>
+      <area>E</area>
+      <code>E-4</code>
+      <name>재생에너지 사용 비율</name>
+      <detail>재생에너지 사용 비율</detail>
+      <unit>%</unit>
+      <direction>상향 지향</direction>
+      <agg>평균</agg>
+      <period>분기</period>
+      <target/>
+      <q1>3.694</q1>
+      <q2>6.507</q2>
+      <q3>3.564</q3>
+      <q4/>
+      <status>🔵 기록됨</status>
+      <dept>시설조경팀</dept>
+    </indicator>
+    <indicator id="16">
+      <seq>16</seq>
+      <area>E</area>
+      <code>E-5</code>
+      <name>폐기물 배출량</name>
+      <detail>총 일반폐기물 발생량(재활용 포함)</detail>
+      <unit>톤</unit>
+      <direction>하향 지향</direction>
+      <agg>합계</agg>
+      <period>분기</period>
+      <target/>
+      <q1>3.9</q1>
+      <q2/>
+      <q3/>
+      <q4/>
+      <status>🔵 기록됨</status>
+      <dept>계약관리팀</dept>
+    </indicator>
+    <indicator id="17">
+      <seq>17</seq>
+      <area>E</area>
+      <code>E-5</code>
+      <name>폐기물 배출량</name>
+      <detail>폐기물 배출량</detail>
+      <unit>톤</unit>
+      <direction>하향 지향</direction>
+      <agg>합계</agg>
+      <period>분기</period>
+      <target>317.06</target>
+      <q1>70.03</q1>
+      <q2>66.81</q2>
+      <q3>86.32</q3>
+      <q4/>
+      <status>🟢 달성</status>
+      <dept>운영관리팀</dept>
+    </indicator>
+    <indicator id="18">
+      <seq>18</seq>
+      <area>E</area>
+      <code>E-5</code>
+      <name>폐기물 처리량</name>
+      <detail>반입량</detail>
+      <unit>톤</unit>
+      <direction>기록전용</direction>
+      <agg>합계</agg>
+      <period>분기</period>
+      <target/>
+      <q1>42772630</q1>
+      <q2>46788670</q2>
+      <q3>43346100</q3>
+      <q4/>
+      <status>🔵 기록됨</status>
+      <dept>환경자원사업소</dept>
+    </indicator>
+    <indicator id="19">
+      <seq>19</seq>
+      <area>E</area>
+      <code>E-5</code>
+      <name>폐기물 처리량</name>
+      <detail>폐기물 처리량</detail>
+      <unit>톤</unit>
+      <direction>기록전용</direction>
+      <agg>합계</agg>
+      <period>분기</period>
+      <target/>
+      <q1>23901</q1>
+      <q2>21326</q2>
+      <q3>27907</q3>
+      <q4/>
+      <status>🟢 달성</status>
+      <dept>환경에너지사업소</dept>
+    </indicator>
+    <indicator id="20">
+      <seq>20</seq>
+      <area>E</area>
+      <code>E-5</code>
+      <name>폐기물 처리량</name>
+      <detail>폐기물 처리량</detail>
+      <unit>톤</unit>
+      <direction>기록전용</direction>
+      <agg>합계</agg>
+      <period>분기</period>
+      <target>42000</target>
+      <q1>10236.39</q1>
+      <q2>10974.78</q2>
+      <q3>9265.26</q3>
+      <q4/>
+      <status>🟢 달성</status>
+      <dept>환경바이오사업소</dept>
+    </indicator>
+    <indicator id="21">
+      <seq>21</seq>
+      <area>E</area>
+      <code>E-5</code>
+      <name>폐기물 처리량</name>
+      <detail>사업소별 수거 처리량</detail>
+      <unit>톤</unit>
+      <direction>기록전용</direction>
+      <agg>합계</agg>
+      <period>분기</period>
+      <target/>
+      <q1>42772630</q1>
+      <q2>46788670</q2>
+      <q3>43346100</q3>
+      <q4/>
+      <status>🔵 기록됨</status>
+      <dept>환경자원사업소</dept>
+    </indicator>
+    <indicator id="22">
+      <seq>22</seq>
+      <area>E</area>
+      <code>E-5</code>
+      <name>폐기물 처리량</name>
+      <detail>폐기물 처리량</detail>
+      <unit>톤</unit>
+      <direction>기록전용</direction>
+      <agg>합계</agg>
+      <period>분기</period>
+      <target>89700</target>
+      <q1>23850</q1>
+      <q2>21923</q2>
+      <q3>27796</q3>
+      <q4/>
+      <status>🟢 달성</status>
+      <dept>환경에너지사업소</dept>
+    </indicator>
+    <indicator id="23">
+      <seq>23</seq>
+      <area>E</area>
+      <code>E-5</code>
+      <name>폐기물 처리량</name>
+      <detail>폐기물 처리량</detail>
+      <unit>톤</unit>
+      <direction>기록전용</direction>
+      <agg>합계</agg>
+      <period>분기</period>
+      <target>52500</target>
+      <q1>14595.3</q1>
+      <q2>11401.67</q2>
+      <q3>18692.44</q3>
+      <q4/>
+      <status>🟢 달성</status>
+      <dept>환경바이오사업소</dept>
+    </indicator>
+    <indicator id="24">
+      <seq>24</seq>
+      <area>E</area>
+      <code>E-5</code>
+      <name>폐기물 처리량</name>
+      <detail>폐기물 처리량</detail>
+      <unit>톤</unit>
+      <direction>기록전용</direction>
+      <agg>합계</agg>
+      <period>분기</period>
+      <target>10866</target>
+      <q1>2518.9</q1>
+      <q2>2521.7</q2>
+      <q3>2728.9</q3>
+      <q4/>
+      <status>🟢 달성</status>
+      <dept>도안크린넷</dept>
+    </indicator>
+    <indicator id="25">
+      <seq>25</seq>
+      <area>E</area>
+      <code>E-6</code>
+      <name>용수 사용량</name>
+      <detail>총 상수도 사용량</detail>
+      <unit>㎥</unit>
+      <direction>하향 지향</direction>
+      <agg>합계</agg>
+      <period>분기</period>
+      <target/>
+      <q1>546</q1>
+      <q2>589</q2>
+      <q3>702</q3>
+      <q4/>
+      <status>🔵 기록됨</status>
+      <dept>계약관리팀</dept>
+    </indicator>
+    <indicator id="26">
+      <seq>26</seq>
+      <area>E</area>
+      <code>E-6</code>
+      <name>용수 사용량</name>
+      <detail>용수 사용량</detail>
+      <unit>㎥</unit>
+      <direction>하향 지향</direction>
+      <agg>합계</agg>
+      <period>분기</period>
+      <target/>
+      <q1/>
+      <q2/>
+      <q3/>
+      <q4/>
+      <status>⚪ 미입력</status>
+      <dept>운영관리팀</dept>
+    </indicator>
+    <indicator id="27">
+      <seq>27</seq>
+      <area>E</area>
+      <code>E-7</code>
+      <name>환경법 규제위반</name>
+      <detail>환경법규 위반 현황</detail>
+      <unit>건</unit>
+      <direction>차감</direction>
+      <agg>합계</agg>
+      <period>분기</period>
+      <target>0</target>
+      <q1>0</q1>
+      <q2>0</q2>
+      <q3>0</q3>
+      <q4/>
+      <status>🟢 달성</status>
+      <dept>환경자원사업소</dept>
+    </indicator>
+    <indicator id="28">
+      <seq>28</seq>
+      <area>E</area>
+      <code>E-7</code>
+      <name>환경법 규제위반</name>
+      <detail>환경오염피해 구제·배상</detail>
+      <unit>건</unit>
+      <direction>차감</direction>
+      <agg>합계</agg>
+      <period>분기</period>
+      <target>0</target>
+      <q1>0</q1>
+      <q2>0</q2>
+      <q3>0</q3>
+      <q4/>
+      <status>🟢 달성</status>
+      <dept>환경자원사업소</dept>
+    </indicator>
+    <indicator id="29">
+      <seq>29</seq>
+      <area>E</area>
+      <code>E-8</code>
+      <name>녹색제품 구매실적</name>
+      <detail>녹색제품 구매금액</detail>
+      <unit>백만원</unit>
+      <direction>상향 지향</direction>
+      <agg>합계</agg>
+      <period>분기</period>
+      <target/>
+      <q1>231</q1>
+      <q2>133</q2>
+      <q3>91</q3>
+      <q4/>
+      <status>🔵 기록됨</status>
+      <dept>계약관리팀</dept>
+    </indicator>
+    <indicator id="30">
+      <seq>30</seq>
+      <area>E</area>
+      <code>E-12</code>
+      <name>기후리스크</name>
+      <detail>학하, 신대, 낭월 수소충전소 수소 판매량</detail>
+      <unit>kg</unit>
+      <direction>상향 지향</direction>
+      <agg>합계</agg>
+      <period>분기</period>
+      <target>462000</target>
+      <q1>114531</q1>
+      <q2>102794</q2>
+      <q3>111943</q3>
+      <q4/>
+      <status>🔴 미달</status>
+      <dept>에너지사업팀</dept>
+    </indicator>
+    <indicator id="31">
+      <seq>31</seq>
+      <area>E</area>
+      <code>E-12</code>
+      <name>기후리스크</name>
+      <detail>낭월 수소생산시설 수소 생산량</detail>
+      <unit>kg</unit>
+      <direction>상향 지향</direction>
+      <agg>합계</agg>
+      <period>분기</period>
+      <target>232000</target>
+      <q1>55616</q1>
+      <q2>50109</q2>
+      <q3>51830</q3>
+      <q4/>
+      <status>🔴 미달</status>
+      <dept>에너지사업팀</dept>
+    </indicator>
+    <indicator id="32">
+      <seq>32</seq>
+      <area>S</area>
+      <code>S-2</code>
+      <name>여성 구성원 비율</name>
+      <detail>여성 임직원 비율</detail>
+      <unit>%</unit>
+      <direction>상향 지향</direction>
+      <agg>평균</agg>
+      <period>분기</period>
+      <target/>
+      <q1/>
+      <q2/>
+      <q3/>
+      <q4/>
+      <status>⚪ 미입력</status>
+      <dept>인사총무팀</dept>
+    </indicator>
+    <indicator id="33">
+      <seq>33</seq>
+      <area>S</area>
+      <code>S-3</code>
+      <name>장애인 고용률</name>
+      <detail>장애인 고용 현황</detail>
+      <unit>명</unit>
+      <direction>상향 지향</direction>
+      <agg>평균</agg>
+      <period>분기</period>
+      <target/>
+      <q1/>
+      <q2/>
+      <q3/>
+      <q4/>
+      <status>⚪ 미입력</status>
+      <dept>인사총무팀</dept>
+    </indicator>
+    <indicator id="34">
+      <seq>34</seq>
+      <area>S</area>
+      <code>S-4</code>
+      <name>일·가정 양립 지원</name>
+      <detail>유연근무제 이용 현황</detail>
+      <unit>명</unit>
+      <direction>상향 지향</direction>
+      <agg>평균</agg>
+      <period>분기</period>
+      <target/>
+      <q1/>
+      <q2/>
+      <q3/>
+      <q4/>
+      <status>⚪ 미입력</status>
+      <dept>인사총무팀</dept>
+    </indicator>
+    <indicator id="35">
+      <seq>35</seq>
+      <area>S</area>
+      <code>S-4</code>
+      <name>일·가정 양립 지원</name>
+      <detail>육아휴직·출산휴가 현황</detail>
+      <unit>명</unit>
+      <direction>상향 지향</direction>
+      <agg>평균</agg>
+      <period>분기</period>
+      <target/>
+      <q1/>
+      <q2/>
+      <q3/>
+      <q4/>
+      <status>⚪ 미입력</status>
+      <dept>인사총무팀</dept>
+    </indicator>
+    <indicator id="36">
+      <seq>36</seq>
+      <area>S</area>
+      <code>S-5</code>
+      <name>안전경영책임</name>
+      <detail>산업재해 사망자수</detail>
+      <unit>명</unit>
+      <direction>차감</direction>
+      <agg>합계</agg>
+      <period>분기</period>
+      <target>0</target>
+      <q1>0</q1>
+      <q2>0</q2>
+      <q3>0</q3>
+      <q4/>
+      <status>🟢 달성</status>
+      <dept>안전관리실</dept>
+    </indicator>
+    <indicator id="37">
+      <seq>37</seq>
+      <area>S</area>
+      <code>S-5</code>
+      <name>안전경영책임</name>
+      <detail>건설현장 재해자수</detail>
+      <unit>명</unit>
+      <direction>차감</direction>
+      <agg>합계</agg>
+      <period>분기</period>
+      <target>11</target>
+      <q1>0</q1>
+      <q2>0</q2>
+      <q3>1</q3>
+      <q4/>
+      <status>🔴 발생</status>
+      <dept>안전관리실</dept>
+    </indicator>
+    <indicator id="38">
+      <seq>38</seq>
+      <area>S</area>
+      <code>S-9</code>
+      <name>상생협력 구매실적</name>
+      <detail>중소기업 생산품 구매액</detail>
+      <unit>백만원</unit>
+      <direction>상향 지향</direction>
+      <agg>합계</agg>
+      <period>분기</period>
+      <target/>
+      <q1>16245</q1>
+      <q2>16941</q2>
+      <q3>15806</q3>
+      <q4/>
+      <status>🔵 기록됨</status>
+      <dept>계약관리팀</dept>
+    </indicator>
+    <indicator id="39">
+      <seq>39</seq>
+      <area>S</area>
+      <code>S-10</code>
+      <name>전략적 사회공헌</name>
+      <detail>사회공헌 활동 현황</detail>
+      <unit>회</unit>
+      <direction>상향 지향</direction>
+      <agg>합계</agg>
+      <period>분기</period>
+      <target/>
+      <q1/>
+      <q2/>
+      <q3/>
+      <q4/>
+      <status>⚪ 미입력</status>
+      <dept>홍보비서팀</dept>
+    </indicator>
+    <indicator id="40">
+      <seq>40</seq>
+      <area>S</area>
+      <code>S-14</code>
+      <name>사회 법·규제 위반</name>
+      <detail>사회 법·규제 위반 현황</detail>
+      <unit>건</unit>
+      <direction>차감</direction>
+      <agg>합계</agg>
+      <period>분기</period>
+      <target/>
+      <q1/>
+      <q2/>
+      <q3/>
+      <q4/>
+      <status>⚪ 미입력</status>
+      <dept>감사실</dept>
+    </indicator>
+    <indicator id="41">
+      <seq>41</seq>
+      <area>G</area>
+      <code>G-3</code>
+      <name>이사회 책임</name>
+      <detail>이사회 출석률</detail>
+      <unit>%</unit>
+      <direction>상향 지향</direction>
+      <agg>평균</agg>
+      <period>분기</period>
+      <target>0.8</target>
+      <q1>0.82</q1>
+      <q2>0.86</q2>
+      <q3>0.78</q3>
+      <q4/>
+      <status>🟢 달성</status>
+      <dept>기획팀</dept>
+    </indicator>
+    <indicator id="42">
+      <seq>42</seq>
+      <area>G</area>
+      <code>G-4</code>
+      <name>이사회 산하 위원회</name>
+      <detail>개최횟수</detail>
+      <unit>건</unit>
+      <direction>상향 지향</direction>
+      <agg>합계</agg>
+      <period>분기</period>
+      <target/>
+      <q1/>
+      <q2/>
+      <q3/>
+      <q4/>
+      <status>⚪ 미입력</status>
+      <dept>ESG경영팀</dept>
+    </indicator>
+    <indicator id="43">
+      <seq>43</seq>
+      <area>G</area>
+      <code>G-7</code>
+      <name>윤리규범 위반사항</name>
+      <detail>윤리규범 위반 사항</detail>
+      <unit>건</unit>
+      <direction>차감</direction>
+      <agg>합계</agg>
+      <period>분기</period>
+      <target>0</target>
+      <q1>0</q1>
+      <q2>0</q2>
+      <q3>0</q3>
+      <q4>0</q4>
+      <status>🟢 달성</status>
+      <dept>감사실</dept>
+    </indicator>
+    <indicator id="44">
+      <seq>44</seq>
+      <area>G</area>
+      <code>G-10</code>
+      <name>지배구조 법·규제 위반</name>
+      <detail>경영공시 위반 현황</detail>
+      <unit>건</unit>
+      <direction>차감</direction>
+      <agg>합계</agg>
+      <period>분기</period>
+      <target>0</target>
+      <q1>1</q1>
+      <q2>0</q2>
+      <q3>1</q3>
+      <q4/>
+      <status>🔴 발생</status>
+      <dept>기획팀</dept>
+    </indicator>
+  </indicators>
+  <issues>
+    <issue id="1">
+      <date>2026-09-15</date>
+      <area>S</area>
+      <content>건설현장 안전사고 1건 발생 (경미한 타박상)</content>
+      <action>현장 안전 점검 강화 및 무재해 캠페인 실시</action>
+      <dept>안전관리실</dept>
+    </issue>
+    <issue id="2">
+      <date>2026-08-20</date>
+      <area>G</area>
+      <content>경영공시 일부 항목 지연 공시 발생</content>
+      <action>공시 모니터링 시스템 사전 알림 설정 완료</action>
+      <dept>기획팀</dept>
+    </issue>
+  </issues>
+</esgDashboard>

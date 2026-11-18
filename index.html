@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>대전도시공사 ESG 경영 통합 대시보드</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+    <!-- Pretendard 웹폰트 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+    <script>
+        tailwind.config = {
+            theme: { extend: { fontFamily: { sans: ['Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', 'sans-serif'] } } }
+        };
+    </script>
+    <style>
+        html { font-size: 15px; }
+        body { font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; word-break: keep-all; letter-spacing: -0.01em; }
+        .custom-scrollbar::-webkit-scrollbar { width: 8px; height: 8px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .main-indicator-title { font-size: 0.85rem; font-weight: 700; color: #64748b; line-height: 1.4; }
+        .sub-indicator-title { font-size: 1.1rem; font-weight: 800; color: #0f172a; line-height: 1.4; }
+        .status-badge { display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; line-height: 1.2; }
+        .admin-table th, .admin-table td { vertical-align: middle; }
+        .admin-table th { white-space: nowrap; }
+        .admin-input { width: 100%; padding: 0.375rem 0.5rem; font-size: 0.875rem; border: 1px solid #cbd5e1; border-radius: 0.5rem; background: #fff; }
+        .admin-input:focus { outline: 2px solid #2563eb; outline-offset: -1px; }
+        .admin-input.num { text-align: right; font-variant-numeric: tabular-nums; padding-left: 0.25rem; padding-right: 0.375rem; }
+        .tabular { font-variant-numeric: tabular-nums; }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen">
+
+    <!-- 상단 헤더 -->
+    <header class="bg-blue-900 text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 md:px-6 py-3 flex flex-col md:flex-row justify-between items-center gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-white/10 p-2.5 rounded-2xl border border-white/20">
+                    <i data-lucide="building-2" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs bg-blue-800 px-2 py-0.5 rounded-md text-blue-200 font-bold border border-blue-700">대전도시공사</span>
+                        <span class="text-xs text-slate-200 font-medium">2026년 기준 실적 대시보드</span>
+                    </div>
+                    <h1 class="text-xl font-black tracking-tight mt-0.5">ESG 경영 통합 대시보드</h1>
+                </div>
+            </div>
+            <div class="bg-black/25 p-1 rounded-2xl flex gap-1 border border-white/15">
+                <button onclick="switchMode('dashboard')" id="modeDashboardBtn" class="px-4 py-2 rounded-xl text-sm font-extrabold bg-white text-blue-900 shadow-md transition flex items-center gap-2">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i><span>전직원 현황판</span>
+                </button>
+                <button onclick="switchMode('admin')" id="modeAdminBtn" class="px-4 py-2 rounded-xl text-sm font-bold text-white hover:bg-white/15 transition flex items-center gap-2">
+                    <i data-lucide="edit-3" class="w-4 h-4"></i><span>관리자 입력</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main id="mainContainer" class="max-w-7xl mx-auto px-4 md:px-6 py-6">
+
+        <!-- 데이터 로드 실패 안내 -->
+        <div id="loadErrorBanner" class="hidden mb-6 bg-amber-50 border border-amber-300 text-amber-900 rounded-2xl p-4 text-sm">
+            <div class="font-extrabold mb-1">⚠️ 지표 데이터(XML)를 불러오지 못했습니다.</div>
+            <div class="leading-relaxed">파일을 직접 더블클릭해 연 경우(file://) 브라우저 보안 정책으로 XML을 자동으로 읽을 수 없습니다.
+                GitHub Pages 주소로 접속하거나, 아래 버튼으로 <code class="bg-amber-100 px-1 rounded">data/esg-data.xml</code> 파일을 직접 선택하세요.</div>
+            <button onclick="document.getElementById('xmlFileInput').click()" class="mt-3 px-4 py-2 rounded-xl bg-amber-600 text-white font-bold hover:bg-amber-700">XML 파일 선택</button>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- 화면 1: 전직원 현황판                        -->
+        <!-- ========================================== -->
+        <div id="viewDashboard" class="space-y-6">
+
+            <!-- 종합 KPI 요약 카드 (클릭 시 상태별 필터) -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+                <div id="kpiCard_all" onclick="filterByKPI('')" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 cursor-pointer hover:shadow-md transition">
+                    <div class="flex justify-between items-center text-slate-600">
+                        <span class="text-sm font-extrabold">전체 지표</span>
+                        <i data-lucide="layers" class="w-4 h-4"></i>
+                    </div>
+                    <div class="mt-3 flex items-baseline justify-between">
+                        <span class="text-3xl font-black text-slate-900 tabular" id="kpiTotal">0</span>
+                        <span class="text-sm text-slate-500 font-bold">100%</span>
+                    </div>
+                </div>
+                <div id="kpiCard_achieved" onclick="filterByKPI('🟢 달성')" class="p-4 rounded-2xl shadow-sm border border-emerald-300 bg-emerald-50 cursor-pointer hover:shadow-md transition">
+                    <div class="flex justify-between items-center text-emerald-800">
+                        <span class="text-sm font-extrabold">🟢 달성</span>
+                        <span class="text-xs bg-emerald-200 text-emerald-900 px-2 py-0.5 rounded-md font-bold whitespace-nowrap">목표 충족</span>
+                    </div>
+                    <div class="mt-3 flex items-baseline justify-between">
+                        <span class="text-3xl font-black text-emerald-700 tabular" id="kpiAchieved">0</span>
+                        <span class="text-sm text-emerald-700 font-bold" id="pctAchieved">0%</span>
+                    </div>
+                </div>
+                <div id="kpiCard_issue" onclick="filterByKPI('🔴 미달·발생')" class="p-4 rounded-2xl shadow-sm border border-rose-300 bg-rose-50 cursor-pointer hover:shadow-md transition">
+                    <div class="flex justify-between items-center text-rose-800">
+                        <span class="text-sm font-extrabold">🔴 미달·발생</span>
+                        <span class="text-xs bg-rose-200 text-rose-900 px-2 py-0.5 rounded-md font-bold whitespace-nowrap">중점 점검</span>
+                    </div>
+                    <div class="mt-3 flex items-baseline justify-between">
+                        <span class="text-3xl font-black text-rose-700 tabular" id="kpiIssue">0</span>
+                        <span class="text-sm text-rose-700 font-bold" id="pctIssue">0%</span>
+                    </div>
+                </div>
+                <div id="kpiCard_recorded" onclick="filterByKPI('🔵 기록됨')" class="p-4 rounded-2xl shadow-sm border border-blue-300 bg-blue-50 cursor-pointer hover:shadow-md transition">
+                    <div class="flex justify-between items-center text-blue-800">
+                        <span class="text-sm font-extrabold">🔵 기록됨</span>
+                        <span class="text-xs bg-blue-200 text-blue-900 px-2 py-0.5 rounded-md font-bold whitespace-nowrap">모니터링</span>
+                    </div>
+                    <div class="mt-3 flex items-baseline justify-between">
+                        <span class="text-3xl font-black text-blue-700 tabular" id="kpiRecorded">0</span>
+                        <span class="text-sm text-blue-700 font-bold" id="pctRecorded">0%</span>
+                    </div>
+                </div>
+                <div id="kpiCard_unentered" onclick="filterByKPI('⚪ 미입력')" class="p-4 rounded-2xl shadow-sm border border-slate-300 bg-slate-50 col-span-2 sm:col-span-1 cursor-pointer hover:shadow-md transition">
+                    <div class="flex justify-between items-center text-slate-700">
+                        <span class="text-sm font-extrabold">⚪ 미입력</span>
+                        <span class="text-xs bg-slate-200 text-slate-800 px-2 py-0.5 rounded-md font-bold whitespace-nowrap">입력 대기</span>
+                    </div>
+                    <div class="mt-3 flex items-baseline justify-between">
+                        <span class="text-3xl font-black text-slate-700 tabular" id="kpiUnentered">0</span>
+                        <span class="text-sm text-slate-600 font-bold" id="pctUnentered">0%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- E / S / G 도넛 차트 (클릭 시 해당 분야 조회) -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="donutSection"></div>
+
+            <!-- 분야 · 부서 필터 및 검색 -->
+            <div id="filterSection" class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4 scroll-mt-24">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+                    <div>
+                        <h2 class="text-lg font-black text-slate-900 flex items-center gap-2">
+                            <i data-lucide="network" class="w-5 h-5 text-blue-700"></i>
+                            <span>분야별 · 부서별 실적 조회</span>
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">상단 요약 카드로 상태를, 아래 탭과 부서 카드로 범위를 선택합니다. 같은 지표를 여러 부서가 관리하는 경우 하나의 카드로 묶어 표시합니다.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 w-full md:w-auto md:justify-end">
+                        <span id="statusChip" class="hidden"></span>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-500"><i data-lucide="search" class="w-4 h-4"></i></span>
+                            <input type="text" id="searchInput" oninput="renderIndicatorCards()" placeholder="지표명, 부서명 검색..." class="bg-slate-50 border border-slate-300 text-slate-900 text-sm rounded-xl pl-9 pr-3 py-2 outline-none w-56 md:w-64 focus:ring-2 focus:ring-blue-600">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100" id="areaTabs"></div>
+
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <div class="text-xs font-extrabold text-slate-600 mb-2 flex items-center justify-between gap-2">
+                        <span>📌 소관 부서 선택</span>
+                        <span id="selectedDeptLabel" class="text-blue-700 font-black"></span>
+                    </div>
+                    <div id="deptCardContainer" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2"></div>
+                </div>
+            </div>
+
+            <!-- 지표 카드 그리드 -->
+            <div>
+                <div class="text-sm text-slate-600 font-bold mb-3" id="resultSummary"></div>
+                <div id="indicatorGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- 화면 2: 관리자 입력                          -->
+        <!-- ========================================== -->
+        <div id="viewAdmin" class="space-y-6 hidden">
+            <div class="bg-white p-5 md:p-6 rounded-2xl shadow-sm border border-slate-200">
+                <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-4 pb-4 border-b border-slate-200">
+                    <div>
+                        <h2 class="text-xl font-black text-slate-900 flex items-center gap-2">
+                            <i data-lucide="sliders" class="w-5 h-5 text-blue-700"></i>
+                            <span>ESG 지표별 실적 입력 및 수정 관리</span>
+                        </h2>
+                        <p class="text-sm text-slate-600 mt-1">수치를 수정하면 상태가 자동 계산됩니다. <b>변경사항 반영</b>을 누르면 <code class="bg-slate-100 px-1 rounded text-xs">data/esg-data.xml</code> 파일에 저장됩니다.</p>
+                        <p class="text-xs mt-1 font-bold" id="saveTargetLabel"></p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="dirtyBadge" class="hidden text-xs font-black px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300 whitespace-nowrap"></span>
+                        <button onclick="openSettingsModal()" title="저장 설정" class="px-3 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 flex items-center gap-1.5">
+                            <i data-lucide="settings" class="w-4 h-4"></i><span>저장 설정</span>
+                        </button>
+                        <button onclick="document.getElementById('xmlFileInput').click()" class="px-3 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 flex items-center gap-1.5">
+                            <i data-lucide="upload" class="w-4 h-4"></i><span>XML 불러오기</span>
+                        </button>
+                        <button onclick="downloadXml()" class="px-3 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 flex items-center gap-1.5">
+                            <i data-lucide="download" class="w-4 h-4"></i><span>XML 다운로드</span>
+                        </button>
+                        <button onclick="openConfirm('revert')" class="px-3 py-2 rounded-xl text-sm font-bold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 flex items-center gap-1.5">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i><span>변경 취소</span>
+                        </button>
+                        <button onclick="saveAdminData()" id="saveBtn" class="px-4 py-2 rounded-xl text-sm font-extrabold bg-blue-700 text-white hover:bg-blue-800 shadow-sm flex items-center gap-1.5">
+                            <i data-lucide="save" class="w-4 h-4"></i><span>변경사항 반영</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2">
+                        <select id="adminAreaFilter" onchange="renderAdminTable()" class="text-sm border border-slate-300 rounded-xl px-3 py-2 font-bold bg-slate-50">
+                            <option value="">전체 분야</option>
+                            <option value="E">E 환경</option>
+                            <option value="S">S 사회·안전</option>
+                            <option value="G">G 지배구조</option>
+                        </select>
+                        <span class="text-sm text-slate-600 font-bold" id="adminCount"></span>
+                    </div>
+                    <button onclick="openIndicatorModal()" class="px-4 py-2 rounded-xl text-sm font-extrabold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm flex items-center gap-1.5">
+                        <i data-lucide="plus" class="w-4 h-4"></i><span>지표 추가</span>
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto custom-scrollbar rounded-xl border border-slate-200">
+                    <table class="admin-table w-full min-w-[1240px] text-sm border-collapse table-fixed">
+                        <colgroup>
+                            <col style="width:44px"><col style="width:44px"><col style="width:60px"><col>
+                            <col style="width:80px"><col style="width:92px">
+                            <col style="width:92px"><col style="width:92px"><col style="width:92px"><col style="width:92px">
+                            <col style="width:96px"><col style="width:112px"><col style="width:76px">
+                        </colgroup>
+                        <thead class="bg-slate-100 text-slate-800 font-extrabold">
+                            <tr>
+                                <th class="px-2 py-3 text-center">연번</th>
+                                <th class="px-2 py-3 text-center">분야</th>
+                                <th class="px-2 py-3 text-center">지표번호</th>
+                                <th class="px-2 py-3 text-left">지표명 / 세부내용</th>
+                                <th class="px-2 py-3 text-center">단위</th>
+                                <th class="px-2 py-3 text-center">연간목표</th>
+                                <th class="px-2 py-3 text-center">1분기</th>
+                                <th class="px-2 py-3 text-center">2분기</th>
+                                <th class="px-2 py-3 text-center">3분기</th>
+                                <th class="px-2 py-3 text-center">4분기</th>
+                                <th class="px-2 py-3 text-center">현재상태</th>
+                                <th class="px-2 py-3 text-center">소관부서</th>
+                                <th class="px-2 py-3 text-center">관리</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminTableBody" class="divide-y divide-slate-200 bg-white"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ESG 이슈·리스크 관리 -->
+            <div class="bg-white p-5 md:p-6 rounded-2xl shadow-sm border border-slate-200">
+                <div class="flex justify-between items-center gap-3 mb-4 pb-4 border-b border-slate-200">
+                    <div>
+                        <h3 class="font-extrabold text-slate-900 text-lg flex items-center gap-2">
+                            <i data-lucide="alert-triangle" class="w-5 h-5 text-rose-600"></i>
+                            <span>ESG 이슈·리스크 관리 현황</span>
+                        </h3>
+                        <p class="text-sm text-slate-600 mt-1">C등급 이하, 미흡, 급변 및 규제 위반 발생 항목과 조치사항을 기록합니다. (같은 XML 파일에 함께 저장)</p>
+                    </div>
+                    <button onclick="addIssueRow()" class="px-4 py-2 bg-slate-900 text-white rounded-xl text-sm font-bold hover:bg-slate-800 whitespace-nowrap">+ 이슈 등록</button>
+                </div>
+                <div class="overflow-x-auto custom-scrollbar">
+                    <table class="admin-table w-full min-w-[900px] text-sm border-collapse table-fixed">
+                        <colgroup><col style="width:52px"><col style="width:150px"><col style="width:80px"><col><col><col style="width:130px"><col style="width:76px"></colgroup>
+                        <thead class="bg-slate-50 text-slate-800 font-extrabold">
+                            <tr>
+                                <th class="px-2 py-3 text-center">번호</th>
+                                <th class="px-2 py-3 text-left">발생일</th>
+                                <th class="px-2 py-3 text-center">영역</th>
+                                <th class="px-2 py-3 text-left">이슈·리스크 내용</th>
+                                <th class="px-2 py-3 text-left">조치 내용</th>
+                                <th class="px-2 py-3 text-left">담당 부서</th>
+                                <th class="px-2 py-3 text-center">관리</th>
+                            </tr>
+                        </thead>
+                        <tbody id="issueTableBody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="max-w-7xl mx-auto px-6 py-8 text-center text-sm text-slate-600 border-t border-slate-200 mt-10 font-medium">
+        <p class="font-bold">대전도시공사 ESG경영팀</p>
+        <p class="text-xs text-slate-400 mt-1" id="dataSourceLabel"></p>
+    </footer>
+
+    <input type="file" id="xmlFileInput" accept=".xml,text/xml,application/xml" class="hidden" onchange="importXmlFile(this)">
+
+    <!-- 지표 상세 모달 -->
+    <div id="detailModal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 max-h-[90vh] flex flex-col">
+            <div class="flex justify-between items-start pb-4 border-b border-slate-200 shrink-0">
+                <div>
+                    <span id="modalCodeBadge" class="text-xs font-black px-2.5 py-1 rounded-lg bg-blue-100 text-blue-900"></span>
+                    <h3 id="modalTitle" class="text-xl font-black text-slate-900 mt-2"></h3>
+                    <p id="modalDetail" class="text-base font-bold text-slate-700 mt-0.5"></p>
+                </div>
+                <button onclick="closeModal('detailModal')" class="p-2 text-slate-500 hover:text-slate-900 rounded-xl hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="py-5 space-y-5 overflow-y-auto flex-1 custom-scrollbar pr-1">
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <div><span class="text-xs font-bold text-slate-500 block">소관 부서</span><span id="modalDept" class="text-sm font-extrabold text-slate-900"></span></div>
+                    <div><span class="text-xs font-bold text-slate-500 block">현재 상태</span><span id="modalStatus" class="text-sm font-extrabold"></span></div>
+                    <div><span class="text-xs font-bold text-slate-500 block">연간 목표</span><span id="modalTarget" class="text-sm font-extrabold text-slate-900"></span></div>
+                    <div><span class="text-xs font-bold text-slate-500 block">누계/평균 실적</span><span id="modalAgg" class="text-sm font-extrabold text-slate-900"></span></div>
+                    <div><span class="text-xs font-bold text-slate-500 block">단위 / 방향성</span><span id="modalUnitDir" class="text-sm font-extrabold text-slate-900"></span></div>
+                    <div><span class="text-xs font-bold text-slate-500 block">집계 주기</span><span id="modalPeriod" class="text-sm font-extrabold text-slate-900"></span></div>
+                </div>
+                <div>
+                    <h4 class="text-sm font-extrabold text-slate-800 mb-2 flex items-center gap-2"><i data-lucide="trending-up" class="w-4 h-4 text-blue-700"></i><span>1~4분기 실적 추이</span></h4>
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 h-60 relative"><canvas id="trendChart"></canvas></div>
+                </div>
+            </div>
+            <div class="pt-3 border-t border-slate-200 flex justify-end shrink-0">
+                <button onclick="closeModal('detailModal')" class="px-5 py-2.5 bg-slate-900 text-white rounded-xl text-sm font-bold hover:bg-slate-800">확인</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 지표 추가 / 편집 모달 -->
+    <div id="indicatorModal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 max-h-[90vh] flex flex-col">
+            <div class="flex justify-between items-center pb-3 border-b border-slate-200">
+                <h3 class="text-lg font-black text-slate-900" id="indicatorModalTitle">지표 추가</h3>
+                <button onclick="closeModal('indicatorModal')" class="p-2 text-slate-500 hover:text-slate-900 rounded-xl hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="indicatorForm" onsubmit="submitIndicatorForm(event)" class="py-4 grid grid-cols-1 sm:grid-cols-2 gap-3 overflow-y-auto custom-scrollbar text-sm">
+                <input type="hidden" name="id">
+                <label class="font-bold text-slate-700">분야 *
+                    <select name="area" required class="admin-input mt-1">
+                        <option value="E">E (환경)</option><option value="S">S (사회·안전)</option><option value="G">G (지배구조)</option>
+                    </select>
+                </label>
+                <label class="font-bold text-slate-700">지표번호
+                    <input name="code" class="admin-input mt-1" placeholder="예: E-3">
+                </label>
+                <label class="font-bold text-slate-700 sm:col-span-2">지표명 *
+                    <input name="name" required class="admin-input mt-1" placeholder="예: 에너지 사용량">
+                </label>
+                <label class="font-bold text-slate-700 sm:col-span-2">세부내용 *
+                    <input name="detail" required class="admin-input mt-1" placeholder="예: 경유사용량">
+                </label>
+                <label class="font-bold text-slate-700">단위
+                    <input name="unit" class="admin-input mt-1" placeholder="예: kWh, 톤, %">
+                </label>
+                <label class="font-bold text-slate-700">소관부서 *
+                    <input name="dept" required list="deptList" class="admin-input mt-1" placeholder="예: 계약관리팀">
+                </label>
+                <label class="font-bold text-slate-700">방향성
+                    <select name="direction" class="admin-input mt-1">
+                        <option value="상향 지향">상향 지향 (클수록 좋음)</option>
+                        <option value="하향 지향">하향 지향 (작을수록 좋음)</option>
+                        <option value="차감">차감 (0건이면 달성)</option>
+                        <option value="기록전용">기록전용</option>
+                    </select>
+                </label>
+                <label class="font-bold text-slate-700">집계 방식
+                    <select name="agg" class="admin-input mt-1"><option value="합계">합계</option><option value="평균">평균</option></select>
+                </label>
+                <label class="font-bold text-slate-700">집계 주기
+                    <select name="period" class="admin-input mt-1"><option value="분기">분기</option><option value="연간(4분기 일괄)">연간(4분기 일괄)</option></select>
+                </label>
+                <label class="font-bold text-slate-700">연간목표
+                    <input name="target" type="number" step="any" class="admin-input num mt-1" placeholder="미설정">
+                </label>
+                <div class="sm:col-span-2 grid grid-cols-4 gap-2">
+                    <label class="font-bold text-slate-700">1분기<input name="q1" type="number" step="any" class="admin-input num mt-1"></label>
+                    <label class="font-bold text-slate-700">2분기<input name="q2" type="number" step="any" class="admin-input num mt-1"></label>
+                    <label class="font-bold text-slate-700">3분기<input name="q3" type="number" step="any" class="admin-input num mt-1"></label>
+                    <label class="font-bold text-slate-700">4분기<input name="q4" type="number" step="any" class="admin-input num mt-1"></label>
+                </div>
+                <div class="sm:col-span-2 flex justify-end gap-2 pt-2 border-t border-slate-200">
+                    <button type="button" onclick="closeModal('indicatorModal')" class="px-4 py-2 rounded-xl font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">취소</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl font-extrabold bg-blue-700 text-white hover:bg-blue-800" id="indicatorSubmitBtn">추가</button>
+                </div>
+            </form>
+            <datalist id="deptList"></datalist>
+        </div>
+    </div>
+
+    <!-- 저장 설정 모달 (GitHub 연동) -->
+    <div id="settingsModal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4 text-sm max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center">
+                <h3 class="text-lg font-black text-slate-900">XML 저장 설정 (GitHub 연동)</h3>
+                <button onclick="closeModal('settingsModal')" class="p-2 text-slate-500 hover:text-slate-900 rounded-xl hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <p class="text-slate-600 leading-relaxed">GitHub 토큰을 입력하면 <b>변경사항 반영</b> 시 저장소의 XML 파일이 바로 수정(커밋)됩니다.
+                토큰이 없으면 수정된 XML 파일이 다운로드되며, 이 파일을 저장소에 업로드하면 됩니다.
+                토큰은 <b>이 브라우저에만</b> 저장되며 다른 곳으로 전송되지 않습니다(api.github.com 제외).</p>
+            <div class="grid grid-cols-2 gap-3">
+                <label class="font-bold text-slate-700">저장소 소유자<input id="ghOwner" class="admin-input mt-1"></label>
+                <label class="font-bold text-slate-700">저장소 이름<input id="ghRepo" class="admin-input mt-1"></label>
+                <label class="font-bold text-slate-700">브랜치<input id="ghBranch" class="admin-input mt-1" placeholder="비우면 기본 브랜치"></label>
+                <label class="font-bold text-slate-700">XML 경로<input id="ghPath" class="admin-input mt-1"></label>
+                <label class="font-bold text-slate-700 col-span-2">GitHub 토큰 (Fine-grained, Contents: Read and write)
+                    <input id="ghToken" type="password" class="admin-input mt-1" placeholder="github_pat_..." autocomplete="off">
+                </label>
+            </div>
+            <div class="flex justify-between gap-2 pt-2 border-t border-slate-200">
+                <button onclick="clearGhToken()" class="px-4 py-2 rounded-xl font-bold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100">토큰 삭제</button>
+                <div class="flex gap-2">
+                    <button onclick="closeModal('settingsModal')" class="px-4 py-2 rounded-xl font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">취소</button>
+                    <button onclick="saveSettings()" class="px-4 py-2 rounded-xl font-extrabold bg-blue-700 text-white hover:bg-blue-800">설정 저장</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 확인 모달 (공용) -->
+    <div id="confirmModal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+            <div class="flex items-center gap-3 text-rose-700">
+                <div class="p-2 bg-rose-100 rounded-xl"><i data-lucide="alert-circle" class="w-5 h-5"></i></div>
+                <h3 class="text-lg font-black text-slate-900" id="confirmTitle"></h3>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed" id="confirmMessage"></p>
+            <div class="flex justify-end gap-2 pt-1">
+                <button onclick="closeModal('confirmModal')" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">취소</button>
+                <button id="confirmOkBtn" class="px-4 py-2 rounded-xl text-sm font-extrabold bg-rose-600 text-white hover:bg-rose-700">확인</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 토스트 -->
+    <div id="toastBanner" class="fixed bottom-6 right-6 z-[60] hidden">
+        <div class="bg-slate-900 text-white px-5 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-3 max-w-md">
+            <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400 shrink-0"></i>
+            <span id="toastMessage" class="text-sm font-bold"></span>
+        </div>
+    </div>
+
+    <script>
+        // =====================================================================
+        // 설정
+        // =====================================================================
+        const DATA_PATH = 'data/esg-data.xml';
+        const GH_SETTINGS_KEY = 'daejeon_esg_github_settings';
+        const DEFAULT_GH = { owner: 'h88422488-cmyk', repo: 'ESG-DASH-BOARD', branch: '', path: DATA_PATH, token: '' };
+
+        const FIELDS = ['seq', 'area', 'code', 'name', 'detail', 'unit', 'direction', 'agg', 'period', 'target', 'q1', 'q2', 'q3', 'q4', 'status', 'dept'];
+        const NUM_FIELDS = ['seq', 'target', 'q1', 'q2', 'q3', 'q4'];
+        const ISSUE_FIELDS = ['date', 'area', 'content', 'action', 'dept'];
+
+        const AREA = {
+            E: { label: 'E (환경)', tab: '🌱 E 환경', badge: 'bg-emerald-100 text-emerald-900', text: 'text-emerald-700', dot: 'bg-emerald-600' },
+            S: { label: 'S (사회·안전)', tab: '🤝 S 사회·안전', badge: 'bg-blue-100 text-blue-900', text: 'text-blue-700', dot: 'bg-blue-600' },
+            G: { label: 'G (지배구조)', tab: '🏛️ G 지배구조', badge: 'bg-indigo-100 text-indigo-900', text: 'text-indigo-700', dot: 'bg-indigo-600' }
+        };
+
+        // 대전도시공사 조직도 기반 상위 본부/처 매핑
+        const orgHierarchy = {
+            "안전관리실": "직속 · 안전관리실",
+            "감사실": "감사 · 감사실",
+            "기획팀": "경영본부 · 기획실",
+            "ESG경영팀": "경영본부 · 기획실",
+            "인사총무팀": "경영본부 · 경영지원처",
+            "홍보비서팀": "경영본부 · 경영지원처",
+            "계약관리팀": "경영본부 · 경영지원처",
+            "운영관리팀": "경영본부 · 오월드",
+            "시설조경팀": "경영본부 · 오월드",
+            "환경자원사업소": "산업단지본부 · 환경사업처",
+            "환경에너지사업소": "산업단지본부 · 환경사업처",
+            "환경바이오사업소": "산업단지본부 · 환경사업처",
+            "도안크린넷": "산업단지본부 · 환경사업처",
+            "에너지사업팀": "산업단지본부 · 환경사업처"
+        };
+
+        // =====================================================================
+        // 상태
+        // =====================================================================
+        let indicators = [];
+        let issues = [];
+        let savedSnapshot = '';          // 마지막으로 불러온/저장한 XML (변경 여부 판단)
+        let currentFilterArea = 'all';
+        let currentFilterDept = 'all';
+        let currentStatus = '';
+        let deptIndex = [];
+        let chartInstances = {};
+        let trendChartInstance = null;
+        let toastTimeout = null;
+        let dataSource = '';
+
+        // =====================================================================
+        // 유틸
+        // =====================================================================
+        function esc(v) {
+            return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+        function fmt(n) {
+            if (n === null || n === undefined || Number.isNaN(n)) return '-';
+            return Number(n).toLocaleString('ko-KR', { maximumFractionDigits: 3 });
+        }
+        function isIssue(status) { return status === '🔴 미달' || status === '🔴 발생'; }
+        function statusClass(status) {
+            if (status === '🟢 달성') return 'bg-emerald-50 text-emerald-800 border-emerald-200';
+            if (isIssue(status)) return 'bg-rose-50 text-rose-800 border-rose-200';
+            if (status === '🟡 근접') return 'bg-amber-50 text-amber-800 border-amber-200';
+            if (status === '🔵 기록됨') return 'bg-blue-50 text-blue-800 border-blue-200';
+            return 'bg-slate-100 text-slate-700 border-slate-200';
+        }
+        function statusBadge(status, extra = '') {
+            return `<span class="status-badge text-xs font-black px-2 py-1 rounded-lg border ${statusClass(status)} ${extra}">${esc(status)}</span>`;
+        }
+        function matchStatus(item, st) {
+            if (!st) return true;
+            if (st === '🔴 미달·발생') return isIssue(item.status);
+            return item.status === st;
+        }
+        function aggValue(item) {
+            const values = [item.q1, item.q2, item.q3, item.q4].filter(v => v !== null && v !== undefined);
+            if (values.length === 0) return null;
+            const sum = values.reduce((a, b) => a + b, 0);
+            return item.agg === '평균' ? sum / values.length : sum;
+        }
+        function refreshIcons() { if (window.lucide) lucide.createIcons(); }
+
+        function showToast(msg, ms = 3000) {
+            const banner = document.getElementById('toastBanner');
+            document.getElementById('toastMessage').innerText = msg;
+            banner.classList.remove('hidden');
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => banner.classList.add('hidden'), ms);
+        }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+        function openModal(id) { document.getElementById(id).classList.remove('hidden'); refreshIcons(); }
+
+        // =====================================================================
+        // XML 직렬화 / 파싱
+        // =====================================================================
+        function xmlEsc(v) { return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+        function xmlTag(name, value, indent) {
+            if (value === null || value === undefined || value === '') return `${indent}<${name}/>`;
+            return `${indent}<${name}>${xmlEsc(value)}</${name}>`;
+        }
+        function buildXml() {
+            const out = ['<?xml version="1.0" encoding="UTF-8"?>', '<esgDashboard version="2.0">', '  <indicators>'];
+            indicators.forEach(item => {
+                out.push(`    <indicator id="${item.id}">`);
+                FIELDS.forEach(f => out.push(xmlTag(f, item[f], '      ')));
+                out.push('    </indicator>');
+            });
+            out.push('  </indicators>', '  <issues>');
+            issues.forEach(issue => {
+                out.push(`    <issue id="${issue.id}">`);
+                ISSUE_FIELDS.forEach(f => out.push(xmlTag(f, issue[f], '      ')));
+                out.push('    </issue>');
+            });
+            out.push('  </issues>', '</esgDashboard>', '');
+            return out.join('\n');
+        }
+        function parseXml(text) {
+            const doc = new DOMParser().parseFromString(text, 'application/xml');
+            if (doc.getElementsByTagName('parsererror').length) throw new Error('XML 형식 오류');
+            const root = doc.documentElement;
+            if (!root || root.nodeName !== 'esgDashboard') throw new Error('esgDashboard 루트 요소가 없습니다');
+            const getText = (el, name) => {
+                const n = el.getElementsByTagName(name)[0];
+                return n ? n.textContent.trim() : '';
+            };
+            const inds = Array.from(root.getElementsByTagName('indicator')).map((el, idx) => {
+                const item = { id: parseInt(el.getAttribute('id'), 10) || idx + 1 };
+                FIELDS.forEach(f => {
+                    const t = getText(el, f);
+                    if (NUM_FIELDS.includes(f)) item[f] = t === '' ? null : parseFloat(t);
+                    else item[f] = t;
+                });
+                if (!item.status) recalculateStatus(item);
+                return item;
+            });
+            const iss = Array.from(root.getElementsByTagName('issue')).map((el, idx) => {
+                const issue = { id: parseInt(el.getAttribute('id'), 10) || idx + 1 };
+                ISSUE_FIELDS.forEach(f => issue[f] = getText(el, f));
+                return issue;
+            });
+            return { indicators: inds, issues: iss };
+        }
+        function applyData(data, sourceLabel) {
+            indicators = data.indicators;
+            issues = data.issues;
+            renumber();
+            savedSnapshot = buildXml();
+            dataSource = sourceLabel;
+            document.getElementById('dataSourceLabel').innerText = `데이터: ${sourceLabel}`;
+            renderAll();
+        }
+
+        // =====================================================================
+        // GitHub 연동 설정
+        // =====================================================================
+        function getGhConfig() {
+            let cfg = { ...DEFAULT_GH };
+            // GitHub Pages 주소에서 저장소 자동 인식 (예: owner.github.io/repo/)
+            const host = location.hostname;
+            if (host.endsWith('.github.io')) {
+                cfg.owner = host.replace('.github.io', '');
+                const seg = location.pathname.split('/').filter(Boolean)[0];
+                if (seg && !seg.includes('.')) cfg.repo = seg;
+            }
+            try {
+                const saved = JSON.parse(localStorage.getItem(GH_SETTINGS_KEY) || '{}');
+                cfg = { ...cfg, ...Object.fromEntries(Object.entries(saved).filter(([, v]) => v !== undefined)) };
+            } catch (e) { /* 무시 */ }
+            if (!cfg.path) cfg.path = DATA_PATH;
+            return cfg;
+        }
+        function ghHeaders(cfg, accept = 'application/vnd.github+json') {
+            return { 'Authorization': `Bearer ${cfg.token}`, 'Accept': accept, 'X-GitHub-Api-Version': '2022-11-28' };
+        }
+        function ghContentsUrl(cfg) {
+            const p = cfg.path.split('/').map(encodeURIComponent).join('/');
+            return `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${p}`;
+        }
+        async function ghResolveBranch(cfg) {
+            if (cfg.branch) return cfg.branch;
+            const r = await fetch(`https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}`, { headers: ghHeaders(cfg) });
+            if (!r.ok) throw new Error(`저장소 정보를 가져오지 못했습니다 (HTTP ${r.status})`);
+            return (await r.json()).default_branch;
+        }
+        function utf8ToBase64(str) {
+            const bytes = new TextEncoder().encode(str);
+            let bin = '';
+            for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+            return btoa(bin);
+        }
+        async function saveToGitHub(xml) {
+            const cfg = getGhConfig();
+            const branch = await ghResolveBranch(cfg);
+            const url = ghContentsUrl(cfg);
+            let sha;
+            const g = await fetch(`${url}?ref=${encodeURIComponent(branch)}`, { headers: ghHeaders(cfg), cache: 'no-store' });
+            if (g.ok) sha = (await g.json()).sha;
+            else if (g.status !== 404) throw new Error(`기존 XML 확인 실패 (HTTP ${g.status})`);
+            const body = {
+                message: `ESG 지표 데이터 갱신 (${new Date().toLocaleString('ko-KR')})`,
+                content: utf8ToBase64(xml),
+                branch
+            };
+            if (sha) body.sha = sha;
+            const p = await fetch(url, { method: 'PUT', headers: { ...ghHeaders(cfg), 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+            if (!p.ok) {
+                let msg = '';
+                try { msg = (await p.json()).message; } catch (e) { /* 무시 */ }
+                throw new Error(`GitHub 저장 실패 (HTTP ${p.status}${msg ? ': ' + msg : ''})`);
+            }
+            return { branch, cfg };
+        }
+        function openSettingsModal() {
+            const cfg = getGhConfig();
+            ['owner', 'repo', 'branch', 'path', 'token'].forEach(k => {
+                document.getElementById('gh' + k[0].toUpperCase() + k.slice(1)).value = cfg[k] || '';
+            });
+            openModal('settingsModal');
+        }
+        function saveSettings() {
+            const v = id => document.getElementById(id).value.trim();
+            const cfg = { owner: v('ghOwner'), repo: v('ghRepo'), branch: v('ghBranch'), path: v('ghPath') || DATA_PATH, token: v('ghToken') };
+            try { localStorage.setItem(GH_SETTINGS_KEY, JSON.stringify(cfg)); } catch (e) { showToast('브라우저 저장소를 사용할 수 없습니다.'); return; }
+            closeModal('settingsModal');
+            updateSaveTargetLabel();
+            showToast('저장 설정이 적용되었습니다.');
+        }
+        function clearGhToken() {
+            document.getElementById('ghToken').value = '';
+            try {
+                const saved = JSON.parse(localStorage.getItem(GH_SETTINGS_KEY) || '{}');
+                saved.token = '';
+                localStorage.setItem(GH_SETTINGS_KEY, JSON.stringify(saved));
+            } catch (e) { /* 무시 */ }
+            updateSaveTargetLabel();
+            showToast('토큰이 삭제되었습니다.');
+        }
+        function updateSaveTargetLabel() {
+            const cfg = getGhConfig();
+            const el = document.getElementById('saveTargetLabel');
+            if (cfg.token) {
+                el.className = 'text-xs mt-1 font-bold text-emerald-700';
+                el.innerText = `저장 위치: GitHub ${cfg.owner}/${cfg.repo} › ${cfg.path}${cfg.branch ? ' (' + cfg.branch + ')' : ''}`;
+            } else {
+                el.className = 'text-xs mt-1 font-bold text-amber-700';
+                el.innerText = '저장 위치: XML 파일 다운로드 (GitHub 직접 저장은 [저장 설정]에서 토큰 입력)';
+            }
+        }
+
+        // =====================================================================
+        // 데이터 로드
+        // =====================================================================
+        async function loadData() {
+            const cfg = getGhConfig();
+            // 1) 토큰이 있으면 GitHub API로 최신본(캐시 없이) 로드
+            if (cfg.token) {
+                try {
+                    const branch = await ghResolveBranch(cfg);
+                    const r = await fetch(`${ghContentsUrl(cfg)}?ref=${encodeURIComponent(branch)}`, { headers: ghHeaders(cfg, 'application/vnd.github.raw+json'), cache: 'no-store' });
+                    if (r.ok) { applyData(parseXml(await r.text()), `GitHub ${cfg.owner}/${cfg.repo} › ${cfg.path} (${branch})`); return; }
+                } catch (e) { console.warn('GitHub 로드 실패, 정적 파일로 대체:', e); }
+            }
+            // 2) 사이트와 함께 배포된 XML 파일
+            try {
+                const r = await fetch(`${DATA_PATH}?v=${Date.now()}`, { cache: 'no-store' });
+                if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                applyData(parseXml(await r.text()), DATA_PATH);
+            } catch (e) {
+                console.error('XML 로드 실패:', e);
+                document.getElementById('loadErrorBanner').classList.remove('hidden');
+                applyData({ indicators: [], issues: [] }, '불러오지 못함');
+            }
+        }
+        function importXmlFile(input) {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const data = parseXml(reader.result);
+                    const wasLoaded = savedSnapshot && indicators.length > 0;
+                    indicators = data.indicators; issues = data.issues; renumber();
+                    if (!wasLoaded) savedSnapshot = buildXml();
+                    document.getElementById('loadErrorBanner').classList.add('hidden');
+                    dataSource = `${file.name} (불러온 파일)`;
+                    document.getElementById('dataSourceLabel').innerText = `데이터: ${dataSource}`;
+                    renderAll();
+                    showToast(`${file.name}에서 ${indicators.length}개 지표를 불러왔습니다.${wasLoaded ? ' [변경사항 반영]을 눌러야 저장됩니다.' : ''}`, 4500);
+                } catch (e) {
+                    showToast('XML 파일을 읽을 수 없습니다: ' + e.message, 5000);
+                }
+                input.value = '';
+            };
+            reader.readAsText(file, 'utf-8');
+        }
+
+        // =====================================================================
+        // 초기화
+        // =====================================================================
+        window.addEventListener('DOMContentLoaded', async () => {
+            refreshIcons();
+            initDonutCharts();
+            updateSaveTargetLabel();
+            await loadData();
+        });
+        window.addEventListener('beforeunload', e => {
+            if (isDirty()) { e.preventDefault(); e.returnValue = ''; }
+        });
+
+        function renderAll() {
+            renderDashboard();
+            renderAdminTable();
+            renderIssueTable();
+            updateDirtyBadge();
+        }
+
+        // =====================================================================
+        // 화면 전환
+        // =====================================================================
+        function switchMode(mode) {
+            const on = 'px-4 py-2 rounded-xl text-sm font-extrabold bg-white text-blue-900 shadow-md transition flex items-center gap-2';
+            const off = 'px-4 py-2 rounded-xl text-sm font-bold text-white hover:bg-white/15 transition flex items-center gap-2';
+            const dash = mode === 'dashboard';
+            document.getElementById('viewDashboard').classList.toggle('hidden', !dash);
+            document.getElementById('viewAdmin').classList.toggle('hidden', dash);
+            const main = document.getElementById('mainContainer');
+            main.classList.toggle('max-w-7xl', dash);
+            main.classList.toggle('max-w-[1600px]', !dash);
+            document.getElementById('modeDashboardBtn').className = dash ? on : off;
+            document.getElementById('modeAdminBtn').className = dash ? off : on;
+            if (dash) renderDashboard(); else renderAdminTable();
+        }
+
+        // =====================================================================
+        // 전직원 현황판
+        // =====================================================================
+        function renderDashboard() {
+            updateKPIs();
+            renderAreaTabs();
+            renderDeptCards();
+            renderIndicatorCards();
+            updateDonutCharts();
+            refreshIcons();
+        }
+
+        function updateKPIs() {
+            const total = indicators.length;
+            const cnt = st => indicators.filter(i => matchStatus(i, st)).length;
+            const pct = c => total > 0 ? ((c / total) * 100).toFixed(1) + '%' : '0.0%';
+            const set = (id, v) => { document.getElementById(id).innerText = v; };
+            set('kpiTotal', total);
+            [['Achieved', '🟢 달성'], ['Issue', '🔴 미달·발생'], ['Recorded', '🔵 기록됨'], ['Unentered', '⚪ 미입력']].forEach(([k, st]) => {
+                const c = cnt(st);
+                set('kpi' + k, c);
+                set('pct' + k, pct(c));
+            });
+            highlightActiveKPICard();
+        }
+
+        function highlightActiveKPICard() {
+            const map = { '': 'kpiCard_all', '🟢 달성': 'kpiCard_achieved', '🔴 미달·발생': 'kpiCard_issue', '🔵 기록됨': 'kpiCard_recorded', '⚪ 미입력': 'kpiCard_unentered' };
+            Object.entries(map).forEach(([st, id]) => {
+                const el = document.getElementById(id);
+                const active = st === currentStatus;
+                el.classList.toggle('ring-2', active);
+                el.classList.toggle('ring-blue-700', active);
+                el.classList.toggle('ring-offset-2', active);
+            });
+            const chip = document.getElementById('statusChip');
+            if (currentStatus) {
+                chip.className = 'inline-flex items-center gap-1 text-xs font-black px-2.5 py-1.5 rounded-lg bg-blue-900 text-white whitespace-nowrap';
+                chip.innerHTML = `상태: ${esc(currentStatus)} <button onclick="filterByKPI('', false)" class="ml-1 hover:text-blue-200" title="상태 필터 해제">✕</button>`;
+            } else {
+                chip.className = 'hidden';
+                chip.innerHTML = '';
+            }
+        }
+
+        function filterByKPI(statusVal, scroll = true) {
+            currentStatus = statusVal;
+            currentFilterArea = 'all';
+            currentFilterDept = 'all';
+            document.getElementById('searchInput').value = '';
+            renderDashboard();
+            if (scroll) document.getElementById('filterSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function renderAreaTabs() {
+            const tabs = [['all', `전체 분야 (${indicators.length})`]].concat(
+                Object.keys(AREA).map(a => [a, `${AREA[a].tab} (${indicators.filter(i => i.area === a).length})`]));
+            document.getElementById('areaTabs').innerHTML = tabs.map(([a, label]) => {
+                const cls = a === currentFilterArea
+                    ? 'bg-blue-900 text-white font-extrabold shadow-sm'
+                    : 'bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold';
+                return `<button onclick="selectArea('${a}')" class="px-4 py-2 rounded-xl text-sm transition ${cls}">${label}</button>`;
+            }).join('');
+        }
+
+        function selectArea(area) {
+            currentFilterArea = area;
+            currentFilterDept = 'all';
+            renderAreaTabs();
+            renderDeptCards();
+            renderIndicatorCards();
+        }
+        function selectDeptIdx(idx) {
+            currentFilterDept = idx < 0 ? 'all' : deptIndex[idx];
+            renderDeptCards();
+            renderIndicatorCards();
+        }
+
+        function renderDeptCards() {
+            const container = document.getElementById('deptCardContainer');
+            const areaItems = currentFilterArea === 'all' ? indicators : indicators.filter(i => i.area === currentFilterArea);
+            const deptMap = {};
+            areaItems.forEach(item => {
+                if (!deptMap[item.dept]) deptMap[item.dept] = { total: 0, issue: 0 };
+                deptMap[item.dept].total += 1;
+                if (isIssue(item.status)) deptMap[item.dept].issue += 1;
+            });
+            deptIndex = Object.keys(deptMap);
+            if (currentFilterDept !== 'all' && !deptMap[currentFilterDept]) currentFilterDept = 'all';
+
+            document.getElementById('selectedDeptLabel').innerText = currentFilterDept === 'all'
+                ? `전체 부서 (${areaItems.length}개 지표)`
+                : `${currentFilterDept} (${deptMap[currentFilterDept].total}개 지표)`;
+
+            const card = (idx, top, name, count, selected, dot) => `
+                <button onclick="selectDeptIdx(${idx})" class="text-left px-3 py-2.5 rounded-xl border transition ${selected ? 'bg-blue-900 text-white border-blue-900 shadow-md' : 'bg-white text-slate-800 border-slate-200 hover:border-blue-400'}">
+                    <div class="text-[11px] font-semibold truncate ${selected ? 'text-blue-200' : 'text-slate-400'}">${esc(top)}</div>
+                    <div class="flex items-center justify-between mt-0.5 gap-1">
+                        <span class="font-extrabold text-sm truncate">${esc(name)}</span>
+                        <span class="flex items-center gap-1 shrink-0">
+                            ${dot ? '<span class="w-2 h-2 rounded-full bg-rose-500" title="미달·발생 지표 있음"></span>' : ''}
+                            <span class="text-xs font-black px-1.5 py-0.5 rounded-md ${selected ? 'bg-white/20 text-white' : 'bg-blue-50 text-blue-800'}">${count}</span>
+                        </span>
+                    </div>
+                </button>`;
+            let html = card(-1, '대전도시공사 전체', '전체 부서', areaItems.length, currentFilterDept === 'all', false);
+            deptIndex.forEach((dept, idx) => {
+                html += card(idx, orgHierarchy[dept] || '소관 부서', dept, deptMap[dept].total, currentFilterDept === dept, deptMap[dept].issue > 0);
+            });
+            container.innerHTML = html;
+        }
+
+        // 같은 분야·지표번호·지표명·세부내용을 가진 지표는 하나의 카드로 묶어 부서별 실적을 함께 보여줌
+        function renderIndicatorCards() {
+            const searchVal = document.getElementById('searchInput').value.trim().toLowerCase();
+            const filtered = indicators.filter(item => {
+                if (currentFilterArea !== 'all' && item.area !== currentFilterArea) return false;
+                if (currentFilterDept !== 'all' && item.dept !== currentFilterDept) return false;
+                if (!matchStatus(item, currentStatus)) return false;
+                if (searchVal && ![item.name, item.detail, item.dept, item.code].some(s => (s || '').toLowerCase().includes(searchVal))) return false;
+                return true;
+            });
+
+            const groups = [];
+            const groupMap = {};
+            filtered.forEach(item => {
+                const key = [item.area, item.code, item.name, item.detail].join('||');
+                if (!groupMap[key]) { groupMap[key] = { key, items: [] }; groups.push(groupMap[key]); }
+                groupMap[key].items.push(item);
+            });
+
+            const summary = document.getElementById('resultSummary');
+            summary.innerText = filtered.length ? `조회 결과: 지표 ${filtered.length}건 (카드 ${groups.length}개)` : '';
+
+            const grid = document.getElementById('indicatorGrid');
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full py-14 text-center text-slate-500 font-semibold bg-white rounded-2xl border border-slate-200">조건에 일치하는 ESG 지표가 없습니다.</div>`;
+                return;
+            }
+
+            grid.innerHTML = groups.map(g => {
+                const first = g.items[0];
+                const area = AREA[first.area] || { label: first.area, badge: 'bg-slate-100 text-slate-800' };
+                const showDetail = first.detail && first.detail !== first.name;
+                const rows = g.items.map(item => {
+                    const v = aggValue(item);
+                    const valueText = v === null ? '<span class="text-slate-400">실적 없음</span>'
+                        : `${fmt(v)} <span class="text-slate-500 font-semibold">${esc(item.unit)}</span>`;
+                    const target = item.target !== null ? `<span class="text-slate-400 font-semibold"> / 목표 ${fmt(item.target)}</span>` : '';
+                    return `
+                        <button onclick="openDetailModal(${item.id})" class="w-full text-left flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-300 transition">
+                            <span class="min-w-0">
+                                <span class="block text-[11px] text-slate-400 font-semibold truncate">${esc(orgHierarchy[item.dept] || '소관 부서')}</span>
+                                <span class="block text-sm font-extrabold text-slate-900 truncate">${esc(item.dept)}</span>
+                                <span class="block text-xs font-bold text-slate-700 tabular truncate">${item.agg === '평균' ? '평균 ' : '누계 '}${valueText}${target}</span>
+                            </span>
+                            <span class="flex items-center gap-1 shrink-0">${statusBadge(item.status)}<i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i></span>
+                        </button>`;
+                }).join('');
+                return `
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col">
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="text-xs font-black px-2 py-1 rounded-lg whitespace-nowrap ${area.badge}">${esc(area.label)}</span>
+                            <span class="text-sm font-bold text-slate-600">${esc(first.code || '-')}</span>
+                            ${g.items.length > 1 ? `<span class="ml-auto text-xs font-bold text-slate-500 whitespace-nowrap">${g.items.length}개 부서</span>` : ''}
+                        </div>
+                        <div class="${showDetail ? 'main-indicator-title' : 'sub-indicator-title'}">${esc(first.name)}</div>
+                        ${showDetail ? `<div class="sub-indicator-title mt-0.5">${esc(first.detail)}</div>` : ''}
+                        <div class="mt-3 space-y-2">${rows}</div>
+                    </div>`;
+            }).join('');
+            refreshIcons();
+        }
+
+        // --- 도넛 차트 ---
+        function initDonutCharts() {
+            const section = document.getElementById('donutSection');
+            section.innerHTML = Object.keys(AREA).map(a => `
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col items-center cursor-pointer hover:shadow-md transition" onclick="selectArea('${a}'); document.getElementById('filterSection').scrollIntoView({behavior:'smooth', block:'start'})">
+                    <div class="w-full flex justify-between items-center">
+                        <span class="font-extrabold text-slate-900 flex items-center gap-2"><span class="w-3 h-3 rounded-full ${AREA[a].dot} inline-block"></span>${AREA[a].label}</span>
+                        <span class="text-xs bg-slate-100 px-2 py-1 rounded-lg text-slate-700 font-bold whitespace-nowrap" id="cnt${a}_total"></span>
+                    </div>
+                    <div class="relative w-40 h-40 my-3"><canvas id="chart${a}"></canvas></div>
+                    <div class="w-full grid grid-cols-4 gap-1 text-center text-xs pt-3 border-t border-slate-100 font-semibold text-slate-600">
+                        <div><span class="text-emerald-700 font-black text-base block tabular" id="cnt${a}_0">0</span>달성</div>
+                        <div><span class="text-rose-700 font-black text-base block tabular" id="cnt${a}_1">0</span>미달·발생</div>
+                        <div><span class="text-blue-700 font-black text-base block tabular" id="cnt${a}_2">0</span>기록됨</div>
+                        <div><span class="text-slate-700 font-black text-base block tabular" id="cnt${a}_3">0</span>미입력</div>
+                    </div>
+                </div>`).join('');
+            if (typeof Chart === 'undefined') return;
+            Object.keys(AREA).forEach(a => {
+                chartInstances[a] = new Chart(document.getElementById(`chart${a}`).getContext('2d'), {
+                    type: 'doughnut',
+                    data: { labels: ['달성', '미달·발생', '기록됨', '미입력'], datasets: [{ data: [0, 0, 0, 0], backgroundColor: ['#059669', '#e11d48', '#2563eb', '#94a3b8'], borderWidth: 0 }] },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, cutout: '70%' }
+                });
+            });
+        }
+        function updateDonutCharts() {
+            Object.keys(AREA).forEach(a => {
+                const sub = indicators.filter(i => i.area === a);
+                const counts = ['🟢 달성', '🔴 미달·발생', '🔵 기록됨', '⚪ 미입력'].map(st => sub.filter(i => matchStatus(i, st)).length);
+                counts.forEach((c, k) => { document.getElementById(`cnt${a}_${k}`).innerText = c; });
+                document.getElementById(`cnt${a}_total`).innerText = `총 ${sub.length}개 지표`;
+                if (chartInstances[a]) {
+                    chartInstances[a].data.datasets[0].data = counts;
+                    chartInstances[a].update();
+                }
+            });
+        }
+
+        // --- 상세 모달 ---
+        function openDetailModal(id) {
+            const item = indicators.find(i => i.id === id);
+            if (!item) return;
+            const set = (elId, v) => { document.getElementById(elId).innerText = v; };
+            set('modalCodeBadge', `${item.area} 영역 · ${item.code || '-'}`);
+            set('modalTitle', item.name);
+            set('modalDetail', item.detail !== item.name ? item.detail : '');
+            set('modalDept', `${orgHierarchy[item.dept] ? orgHierarchy[item.dept] + ' › ' : ''}${item.dept}`);
+            set('modalStatus', item.status);
+            set('modalTarget', item.target !== null ? `${fmt(item.target)} ${item.unit}` : '미설정 (기록 전용)');
+            const v = aggValue(item);
+            set('modalAgg', v === null ? '-' : `${fmt(v)} ${item.unit} (${item.agg})`);
+            set('modalUnitDir', `${item.unit || '-'} / ${item.direction || '-'}`);
+            set('modalPeriod', item.period || '-');
+            openModal('detailModal');
+
+            if (typeof Chart === 'undefined') return;
+            if (trendChartInstance) trendChartInstance.destroy();
+            trendChartInstance = new Chart(document.getElementById('trendChart').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: ['1분기', '2분기', '3분기', '4분기'],
+                    datasets: [{ label: `${item.detail} (${item.unit})`, data: [item.q1, item.q2, item.q3, item.q4], backgroundColor: '#2563eb', borderRadius: 6 }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+            });
+        }
+
+        // =====================================================================
+        // 관리자 입력
+        // =====================================================================
+        function isDirty() { return savedSnapshot !== '' && buildXml() !== savedSnapshot; }
+        function updateDirtyBadge() {
+            const badge = document.getElementById('dirtyBadge');
+            if (isDirty()) { badge.innerText = '● 저장되지 않은 변경사항 있음'; badge.classList.remove('hidden'); }
+            else badge.classList.add('hidden');
+        }
+        function markChanged() { updateDirtyBadge(); }
+        function renumber() { indicators.forEach((item, idx) => { item.seq = idx + 1; }); }
+
+        function renderAdminTable() {
+            const tbody = document.getElementById('adminTableBody');
+            const areaFilter = document.getElementById('adminAreaFilter').value;
+            const list = indicators.filter(i => !areaFilter || i.area === areaFilter);
+            document.getElementById('adminCount').innerText = `${list.length}개 지표`;
+            document.getElementById('deptList').innerHTML = [...new Set(indicators.map(i => i.dept).concat(Object.keys(orgHierarchy)))].map(d => `<option value="${esc(d)}">`).join('');
+
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="13" class="py-10 text-center text-slate-500 font-semibold">등록된 지표가 없습니다. [지표 추가]를 눌러 등록하세요.</td></tr>`;
+                return;
+            }
+            const numInput = (item, f) => `<input type="number" step="any" value="${item[f] ?? ''}" onchange="updateIndicatorField(${item.id}, '${f}', this.value)" class="admin-input num"${f === 'target' ? ' placeholder="미설정"' : ''}>`;
+            tbody.innerHTML = list.map(item => {
+                const area = AREA[item.area] || { text: 'text-slate-700' };
+                return `
+                <tr class="hover:bg-slate-50" id="row-${item.id}">
+                    <td class="px-2 py-2 text-center font-bold text-slate-500 tabular">${item.seq}</td>
+                    <td class="px-2 py-2 text-center font-black ${area.text}">${esc(item.area)}</td>
+                    <td class="px-2 py-2 text-center font-bold text-slate-700 whitespace-nowrap">${esc(item.code || '-')}</td>
+                    <td class="px-2 py-2 space-y-1">
+                        <input type="text" value="${esc(item.name)}" onchange="updateIndicatorField(${item.id}, 'name', this.value)" class="admin-input !text-xs !py-1 font-bold text-slate-600 bg-slate-50" placeholder="지표명">
+                        <input type="text" value="${esc(item.detail)}" onchange="updateIndicatorField(${item.id}, 'detail', this.value)" class="admin-input font-extrabold text-slate-900" placeholder="세부내용">
+                    </td>
+                    <td class="px-2 py-2"><input type="text" value="${esc(item.unit)}" onchange="updateIndicatorField(${item.id}, 'unit', this.value)" class="admin-input text-center font-bold"></td>
+                    <td class="px-2 py-2">${numInput(item, 'target')}</td>
+                    <td class="px-2 py-2">${numInput(item, 'q1')}</td>
+                    <td class="px-2 py-2">${numInput(item, 'q2')}</td>
+                    <td class="px-2 py-2">${numInput(item, 'q3')}</td>
+                    <td class="px-2 py-2">${numInput(item, 'q4')}</td>
+                    <td class="px-2 py-2 text-center" id="status-${item.id}">${statusBadge(item.status)}</td>
+                    <td class="px-2 py-2"><input type="text" list="deptList" value="${esc(item.dept)}" onchange="updateIndicatorField(${item.id}, 'dept', this.value)" class="admin-input text-center font-bold"></td>
+                    <td class="px-2 py-2">
+                        <div class="flex justify-center gap-1">
+                            <button onclick="openIndicatorModal(${item.id})" title="상세 편집" class="p-1.5 rounded-lg text-slate-600 hover:bg-blue-50 hover:text-blue-700 border border-slate-200"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                            <button onclick="openConfirm('deleteIndicator', ${item.id})" title="지표 삭제" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 border border-rose-200"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('');
+            refreshIcons();
+        }
+
+        function updateIndicatorField(id, field, val) {
+            const item = indicators.find(i => i.id === id);
+            if (!item) return;
+            if (NUM_FIELDS.includes(field)) item[field] = val === '' ? null : parseFloat(val);
+            else item[field] = val.trim();
+            if (['target', 'q1', 'q2', 'q3', 'q4'].includes(field)) {
+                recalculateStatus(item);
+                const cell = document.getElementById(`status-${id}`);
+                if (cell) cell.innerHTML = statusBadge(item.status);
+            }
+            markChanged();
+        }
+
+        // --- 실적 자동 판정 ---
+        function recalculateStatus(item) {
+            const v = aggValue(item);
+            if (v === null) { item.status = '⚪ 미입력'; return; }
+            if (item.direction === '차감') { item.status = v === 0 ? '🟢 달성' : '🔴 발생'; return; }
+            if (item.target === null || item.target === undefined) { item.status = '🔵 기록됨'; return; }
+            let rate;
+            if (item.direction === '하향 지향') rate = v === 0 ? 100 : (item.target / v) * 100;
+            else rate = item.target === 0 ? 100 : (v / item.target) * 100;
+            if (rate >= 100) item.status = '🟢 달성';
+            else if (rate >= 80) item.status = '🟡 근접';
+            else item.status = '🔴 미달';
+        }
+
+        // --- 지표 추가 / 편집 ---
+        function openIndicatorModal(id) {
+            const form = document.getElementById('indicatorForm');
+            form.reset();
+            const item = id ? indicators.find(i => i.id === id) : null;
+            document.getElementById('indicatorModalTitle').innerText = item ? `지표 편집 (연번 ${item.seq})` : '지표 추가';
+            document.getElementById('indicatorSubmitBtn').innerText = item ? '수정 적용' : '추가';
+            form.elements.id.value = item ? item.id : '';
+            if (item) {
+                ['area', 'code', 'name', 'detail', 'unit', 'dept', 'direction', 'agg', 'period'].forEach(f => {
+                    const el = form.elements[f];
+                    if (el.tagName === 'SELECT' && item[f] && ![...el.options].some(o => o.value === item[f])) el.add(new Option(item[f], item[f]));
+                    el.value = item[f] ?? '';
+                });
+                ['target', 'q1', 'q2', 'q3', 'q4'].forEach(f => { form.elements[f].value = item[f] ?? ''; });
+            } else {
+                const areaFilter = document.getElementById('adminAreaFilter').value;
+                if (areaFilter) form.elements.area.value = areaFilter;
+            }
+            openModal('indicatorModal');
+            form.elements.name.focus();
+        }
+
+        function submitIndicatorForm(e) {
+            e.preventDefault();
+            const form = e.target;
+            const val = f => form.elements[f].value.trim();
+            const num = f => val(f) === '' ? null : parseFloat(val(f));
+            const data = {
+                area: val('area'), code: val('code'), name: val('name'), detail: val('detail'), unit: val('unit'),
+                dept: val('dept'), direction: val('direction'), agg: val('agg'), period: val('period'),
+                target: num('target'), q1: num('q1'), q2: num('q2'), q3: num('q3'), q4: num('q4')
+            };
+            const editId = parseInt(val('id'), 10);
+            let item;
+            if (editId) {
+                item = indicators.find(i => i.id === editId);
+                Object.assign(item, data);
+            } else {
+                const newId = indicators.reduce((m, i) => Math.max(m, i.id), 0) + 1;
+                item = { id: newId, seq: 0, ...data, status: '' };
+                // 같은 분야의 마지막 지표 뒤에 삽입 (E → S → G 순서 유지)
+                const order = ['E', 'S', 'G'];
+                let insertAt = indicators.length;
+                for (let k = indicators.length - 1; k >= 0; k--) {
+                    if (order.indexOf(indicators[k].area) <= order.indexOf(item.area)) { insertAt = k + 1; break; }
+                    insertAt = k;
+                }
+                indicators.splice(insertAt, 0, item);
+                renumber();
+            }
+            recalculateStatus(item);
+            closeModal('indicatorModal');
+            renderAdminTable();
+            markChanged();
+            showToast(editId ? `'${item.detail}' 지표가 수정되었습니다.` : `'${item.detail}' 지표가 추가되었습니다. [변경사항 반영]을 눌러 저장하세요.`, 4000);
+            const row = document.getElementById(`row-${item.id}`);
+            if (row) { row.scrollIntoView({ behavior: 'smooth', block: 'center' }); row.classList.add('bg-emerald-50'); setTimeout(() => row.classList.remove('bg-emerald-50'), 2000); }
+        }
+
+        function deleteIndicator(id) {
+            const idx = indicators.findIndex(i => i.id === id);
+            if (idx < 0) return;
+            const [removed] = indicators.splice(idx, 1);
+            renumber();
+            renderAdminTable();
+            markChanged();
+            showToast(`'${removed.detail}' (${removed.dept}) 지표가 삭제되었습니다. [변경사항 반영]을 눌러 저장하세요.`, 4000);
+        }
+
+        // --- 공용 확인 모달 ---
+        function openConfirm(kind, arg) {
+            const title = document.getElementById('confirmTitle');
+            const msg = document.getElementById('confirmMessage');
+            const ok = document.getElementById('confirmOkBtn');
+            if (kind === 'deleteIndicator') {
+                const item = indicators.find(i => i.id === arg);
+                if (!item) return;
+                title.innerText = '지표 삭제';
+                msg.innerText = `[${item.code || '-'}] ${item.name} › ${item.detail} (${item.dept}) 지표를 삭제하시겠습니까?\n삭제 후 [변경사항 반영]을 눌러야 XML에 저장됩니다.`;
+                ok.innerText = '삭제';
+                ok.onclick = () => { closeModal('confirmModal'); deleteIndicator(arg); };
+            } else if (kind === 'revert') {
+                title.innerText = '변경 취소';
+                msg.innerText = '저장하지 않은 모든 수정 내용을 버리고, 저장된 XML 파일의 데이터를 다시 불러오시겠습니까?';
+                ok.innerText = '다시 불러오기';
+                ok.onclick = async () => {
+                    closeModal('confirmModal');
+                    await loadData();
+                    showToast('저장된 XML 데이터를 다시 불러왔습니다.');
+                };
+            }
+            msg.style.whiteSpace = 'pre-line';
+            openModal('confirmModal');
+        }
+
+        // --- 변경사항 반영: XML 저장 ---
+        function triggerDownload(content, filename, type) {
+            const blob = new Blob([content], { type });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = filename;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+        function downloadXml() {
+            triggerDownload(buildXml(), 'esg-data.xml', 'application/xml;charset=utf-8');
+            showToast('현재 데이터가 esg-data.xml 파일로 다운로드되었습니다.');
+        }
+
+        async function saveAdminData() {
+            // 입력 중인 칸의 값이 반영되도록 포커스 해제
+            if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+            const xml = buildXml();
+            const cfg = getGhConfig();
+            const btn = document.getElementById('saveBtn');
+            if (cfg.token) {
+                btn.disabled = true;
+                btn.classList.add('opacity-60');
+                showToast('GitHub에 XML 저장 중...', 10000);
+                try {
+                    const { branch } = await saveToGitHub(xml);
+                    savedSnapshot = xml;
+                    updateDirtyBadge();
+                    renderDashboard();
+                    switchMode('dashboard');
+                    showToast(`GitHub(${cfg.repo}/${cfg.path}, ${branch})에 저장되었습니다. 사이트 반영까지 1~2분 걸릴 수 있습니다.`, 5000);
+                } catch (e) {
+                    console.error(e);
+                    showToast(`${e.message} — 대신 XML 파일을 다운로드합니다.`, 6000);
+                    triggerDownload(xml, 'esg-data.xml', 'application/xml;charset=utf-8');
+                } finally {
+                    btn.disabled = false;
+                    btn.classList.remove('opacity-60');
+                }
+            } else {
+                triggerDownload(xml, 'esg-data.xml', 'application/xml;charset=utf-8');
+                savedSnapshot = xml;
+                updateDirtyBadge();
+                renderDashboard();
+                switchMode('dashboard');
+                showToast('변경사항이 반영되었습니다. 다운로드된 esg-data.xml을 저장소 data 폴더에 덮어쓰면 모든 직원에게 공개됩니다.', 6000);
+            }
+        }
+
+        // =====================================================================
+        // ESG 이슈·리스크
+        // =====================================================================
+        function renderIssueTable() {
+            const tbody = document.getElementById('issueTableBody');
+            if (issues.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-500 font-semibold">등록된 이슈가 없습니다.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = issues.map((issue, index) => `
+                <tr>
+                    <td class="px-2 py-2 text-center font-bold text-slate-500">${index + 1}</td>
+                    <td class="px-2 py-2"><input type="date" value="${esc(issue.date)}" onchange="updateIssue(${index}, 'date', this.value)" class="admin-input font-bold"></td>
+                    <td class="px-2 py-2">
+                        <select onchange="updateIssue(${index}, 'area', this.value)" class="admin-input text-center font-black">
+                            ${['E', 'S', 'G'].map(a => `<option value="${a}"${issue.area === a ? ' selected' : ''}>${a}</option>`).join('')}
+                        </select>
+                    </td>
+                    <td class="px-2 py-2"><input type="text" value="${esc(issue.content)}" onchange="updateIssue(${index}, 'content', this.value)" class="admin-input"></td>
+                    <td class="px-2 py-2"><input type="text" value="${esc(issue.action)}" onchange="updateIssue(${index}, 'action', this.value)" class="admin-input"></td>
+                    <td class="px-2 py-2"><input type="text" list="deptList" value="${esc(issue.dept)}" onchange="updateIssue(${index}, 'dept', this.value)" class="admin-input font-bold"></td>
+                    <td class="px-2 py-2 text-center"><button onclick="removeIssue(${index})" class="text-rose-700 hover:text-rose-900 font-extrabold px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-200 whitespace-nowrap">삭제</button></td>
+                </tr>`).join('');
+        }
+        function updateIssue(index, field, value) { issues[index][field] = value; markChanged(); }
+        function addIssueRow() {
+            const newId = issues.reduce((m, i) => Math.max(m, i.id), 0) + 1;
+            issues.push({ id: newId, date: new Date().toISOString().split('T')[0], area: 'E', content: '', action: '', dept: '' });
+            renderIssueTable();
+            markChanged();
+            showToast('새 이슈 항목이 추가되었습니다.');
+        }
+        function removeIssue(index) {
+            issues.splice(index, 1);
+            renderIssueTable();
+            markChanged();
+            showToast('이슈 항목이 삭제되었습니다.');
+        }
+    </script>
+</body>
+</html>
