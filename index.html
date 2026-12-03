@@ -179,13 +179,13 @@
                             <i data-lucide="sliders" class="w-5 h-5 text-blue-700"></i>
                             <span>ESG 지표별 실적 입력 및 수정 관리</span>
                         </h2>
-                        <p class="text-sm text-slate-600 mt-1">수치를 수정하면 상태가 자동 계산됩니다. <b>변경사항 반영</b>을 누르면 <b>구글 시트</b>에 저장되고 전직원 현황판에 바로 반영됩니다.</p>
+                        <p class="text-sm text-slate-600 mt-1">수치를 수정하면 상태가 자동 계산됩니다. <b>변경사항 반영</b>을 누르면 <b>데이터베이스(Supabase)</b>에 저장되고 전직원 현황판에 바로 반영됩니다.</p>
                         <p class="text-xs mt-1 font-bold" id="saveTargetLabel"></p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <span id="dirtyBadge" class="hidden text-xs font-black px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300 whitespace-nowrap"></span>
-                        <button onclick="openSettingsModal()" title="구글 시트 연결 설정" class="px-3 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 flex items-center gap-1.5">
-                            <i data-lucide="settings" class="w-4 h-4"></i><span>연결 설정</span>
+                        <button onclick="openSettingsModal()" title="관리자 비밀번호 변경" class="px-3 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 flex items-center gap-1.5">
+                            <i data-lucide="key-round" class="w-4 h-4"></i><span>비밀번호 변경</span>
                         </button>
                         <button onclick="document.getElementById('xmlFileInput').click()" title="백업 XML 파일의 데이터를 화면으로 불러옵니다" class="px-3 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 flex items-center gap-1.5">
                             <i data-lucide="upload" class="w-4 h-4"></i><span>XML 불러오기</span>
@@ -256,7 +256,7 @@
                             <i data-lucide="alert-triangle" class="w-5 h-5 text-rose-600"></i>
                             <span>ESG 이슈·리스크 관리 현황</span>
                         </h3>
-                        <p class="text-sm text-slate-600 mt-1">C등급 이하, 미흡, 급변 및 규제 위반 발생 항목과 조치사항을 기록합니다. (같은 구글 시트의 [이슈] 탭에 함께 저장)</p>
+                        <p class="text-sm text-slate-600 mt-1">C등급 이하, 미흡, 급변 및 규제 위반 발생 항목과 조치사항을 기록합니다. (데이터베이스에 함께 저장)</p>
                     </div>
                     <button onclick="addIssueRow()" class="px-4 py-2 bg-slate-900 text-white rounded-xl text-sm font-bold hover:bg-slate-800 whitespace-nowrap">+ 이슈 등록</button>
                 </div>
@@ -380,27 +380,32 @@
         </div>
     </div>
 
-    <!-- 구글 시트 연결 설정 모달 -->
+    <!-- 관리자 비밀번호 변경 모달 -->
     <div id="settingsModal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4 text-sm max-h-[90vh] overflow-y-auto">
+        <form onsubmit="submitChangePassword(event)" class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4 text-sm max-h-[90vh] overflow-y-auto">
             <div class="flex justify-between items-center">
-                <h3 class="text-lg font-black text-slate-900">구글 시트 연결 설정</h3>
-                <button onclick="closeModal('settingsModal')" class="p-2 text-slate-500 hover:text-slate-900 rounded-xl hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+                <h3 class="text-lg font-black text-slate-900">관리자 비밀번호 변경</h3>
+                <button type="button" onclick="closeModal('settingsModal')" class="p-2 text-slate-500 hover:text-slate-900 rounded-xl hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
-            <p class="text-slate-600 leading-relaxed">대시보드는 구글 시트의 Apps Script <b>웹 앱 URL</b>을 통해 데이터를 읽고 저장합니다.
-                보통은 index.html에 URL이 미리 들어 있어 따로 입력할 필요가 없습니다. 이 화면에서 바꾼 URL은 <b>이 브라우저에만</b> 적용됩니다.</p>
-            <label class="block font-bold text-slate-700">웹 앱 URL
-                <input id="apiUrlInput" class="admin-input mt-1" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">
+            <p class="text-slate-600 leading-relaxed">저장할 때 입력하는 관리자 비밀번호를 바꿉니다. 바꾼 비밀번호는 모든 관리자에게 적용되니, 함께 쓰는 담당자에게도 알려 주세요.</p>
+            <label class="block font-bold text-slate-700">현재 비밀번호
+                <input id="pwOld" type="password" class="admin-input mt-1" autocomplete="current-password" required>
             </label>
-            <p class="text-xs text-slate-500">저장할 때 묻는 관리자 비밀번호는 브라우저 탭을 닫으면 지워집니다.</p>
+            <label class="block font-bold text-slate-700">새 비밀번호 (6자 이상)
+                <input id="pwNew" type="password" class="admin-input mt-1" autocomplete="new-password" minlength="6" required>
+            </label>
+            <label class="block font-bold text-slate-700">새 비밀번호 확인
+                <input id="pwNew2" type="password" class="admin-input mt-1" autocomplete="new-password" minlength="6" required>
+            </label>
+            <p id="pwChangeError" class="hidden text-rose-700 font-bold text-xs"></p>
             <div class="flex justify-between gap-2 pt-2 border-t border-slate-200">
-                <button onclick="clearPassword()" class="px-4 py-2 rounded-xl font-bold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100">기억된 비밀번호 지우기</button>
+                <button type="button" onclick="clearPassword()" class="px-3 py-2 rounded-xl font-bold bg-slate-100 text-slate-700 hover:bg-slate-200" title="이 브라우저에 기억된 비밀번호를 지웁니다">기억된 비밀번호 지우기</button>
                 <div class="flex gap-2">
-                    <button onclick="closeModal('settingsModal')" class="px-4 py-2 rounded-xl font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">취소</button>
-                    <button onclick="saveSettings()" class="px-4 py-2 rounded-xl font-extrabold bg-blue-700 text-white hover:bg-blue-800">저장</button>
+                    <button type="button" onclick="closeModal('settingsModal')" class="px-4 py-2 rounded-xl font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">취소</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl font-extrabold bg-blue-700 text-white hover:bg-blue-800">변경</button>
                 </div>
             </div>
-        </div>
+        </form>
     </div>
 
     <!-- 관리자 비밀번호 모달 -->
@@ -410,7 +415,7 @@
                 <div class="p-2 bg-blue-100 text-blue-800 rounded-xl"><i data-lucide="lock" class="w-5 h-5"></i></div>
                 <h3 class="text-lg font-black text-slate-900">관리자 비밀번호</h3>
             </div>
-            <p class="text-slate-600">구글 시트에 저장하려면 관리자 비밀번호를 입력하세요.</p>
+            <p class="text-slate-600">데이터베이스에 저장하려면 관리자 비밀번호를 입력하세요.</p>
             <input id="passwordInput" type="password" class="admin-input" autocomplete="current-password" placeholder="비밀번호">
             <p id="passwordError" class="hidden text-rose-700 font-bold text-xs"></p>
             <div class="flex justify-end gap-2">
@@ -447,12 +452,11 @@
         // =====================================================================
         // 설정
         // =====================================================================
-        // 구글 시트 Apps Script 웹 앱 URL (README의 "구글 시트 연결" 참고)
-        // 예: 'https://script.google.com/macros/s/AKfycb.../exec'
-        const SHEET_API_URL = '';
-        const API_URL_KEY = 'daejeon_esg_sheet_api_url';      // 관리자가 [연결 설정]에서 바꾼 URL (브라우저별)
+        // Supabase 프로젝트 정보 (공개용 publishable 키: 조회만 가능, 저장은 관리자 비밀번호 필요)
+        const SUPABASE_URL = 'https://qoucjqmdlltizpqrywpj.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_cp-6jXHtoemkmqqeKALrAA_prKK4MOL';
         const PASSWORD_KEY = 'daejeon_esg_admin_password';    // 관리자 비밀번호 (탭을 닫으면 삭제)
-        const BACKUP_XML_PATH = 'data/esg-data.xml';           // 시트 연결 실패 시 표시할 백업 데이터
+        const BACKUP_XML_PATH = 'data/esg-data.xml';           // DB 연결 실패 시 표시할 백업 데이터
 
         const FIELDS = ['seq', 'area', 'code', 'name', 'detail', 'unit', 'direction', 'agg', 'period', 'target', 'q1', 'q2', 'q3', 'q4', 'status', 'dept'];
         const NUM_FIELDS = ['seq', 'target', 'q1', 'q2', 'q3', 'q4'];
@@ -488,8 +492,8 @@
         let indicators = [];
         let issues = [];
         let savedSnapshot = '';          // 마지막으로 불러온/저장한 데이터 (변경 여부 판단)
-        let sheetVersion = null;         // 구글 시트 데이터 버전 (동시 저장 충돌 확인용, null = 시트에서 불러오지 않음)
-        let sheetUpdatedAt = '';
+        let dbVersion = null;            // DB 데이터 버전 (동시 저장 충돌 확인용, null = DB에서 불러오지 않음)
+        let dbUpdatedAt = '';
         let currentFilterArea = 'all';
         let currentFilterDept = 'all';
         let currentStatus = '';
@@ -604,39 +608,45 @@
         }
 
         // =====================================================================
-        // 구글 시트 연동 (Apps Script 웹 앱)
+        // Supabase 연동 (DB 함수 호출)
         // =====================================================================
-        function getApiUrl() {
-            let url = '';
-            try { url = localStorage.getItem(API_URL_KEY) || ''; } catch (e) { /* 무시 */ }
-            return (url || SHEET_API_URL || '').trim();
-        }
         function getPassword() {
             try { return sessionStorage.getItem(PASSWORD_KEY) || ''; } catch (e) { return ''; }
         }
         function setPassword(pw) {
             try { if (pw) sessionStorage.setItem(PASSWORD_KEY, pw); else sessionStorage.removeItem(PASSWORD_KEY); } catch (e) { /* 무시 */ }
         }
+        // public.esg_get_all / esg_save / esg_change_password 함수 호출
+        async function rpc(fn, args = {}) {
+            const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+                method: 'POST',
+                headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' },
+                body: JSON.stringify(args),
+                cache: 'no-store'
+            });
+            if (!r.ok) {
+                let msg = '';
+                try { const j = await r.json(); msg = j.message || j.hint || ''; } catch (e) { /* 무시 */ }
+                throw new Error(`HTTP ${r.status}${msg ? ': ' + msg : ''}`);
+            }
+            return r.json();
+        }
         async function apiGet() {
-            const url = getApiUrl();
-            const r = await fetch(`${url}${url.includes('?') ? '&' : '?'}t=${Date.now()}`, { cache: 'no-store' });
-            if (!r.ok) throw new Error(`HTTP ${r.status}`);
-            const data = await r.json();
-            if (!data.ok) throw new Error(data.message || data.error || '조회 실패');
+            const data = await rpc('esg_get_all');
+            if (!data || !data.ok) throw new Error((data && data.message) || '조회 실패');
             return data;
         }
         async function apiPost(payload) {
-            // text/plain으로 보내야 브라우저 사전 요청(CORS preflight) 없이 Apps Script에 전달됨
-            const r = await fetch(getApiUrl(), {
-                method: 'POST',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify(payload)
+            return rpc('esg_save', {
+                p_password: payload.password,
+                p_base_version: payload.baseVersion,
+                p_force: !!payload.force,
+                p_indicators: payload.indicators,
+                p_issues: payload.issues
             });
-            if (!r.ok) throw new Error(`HTTP ${r.status}`);
-            return r.json();
         }
-        // 시트에서 직접 추가한 행(ID 없음, 상태 없음)도 사용할 수 있게 정리
-        function normalizeSheetData(data) {
+        // 숫자/빈 값 정리, ID·상태가 비어 있는 행 보완
+        function normalizeData(data) {
             let nextId = (data.indicators || []).reduce((m, i) => Math.max(m, i.id || 0), 0);
             const inds = (data.indicators || []).map(row => {
                 const item = { id: row.id || ++nextId };
@@ -656,41 +666,47 @@
             });
             return { indicators: inds, issues: iss };
         }
+
+        // --- 관리자 비밀번호 변경 ---
         function openSettingsModal() {
-            document.getElementById('apiUrlInput').value = getApiUrl();
+            ['pwOld', 'pwNew', 'pwNew2'].forEach(id => { document.getElementById(id).value = ''; });
+            document.getElementById('pwChangeError').classList.add('hidden');
             openModal('settingsModal');
+            document.getElementById('pwOld').focus();
         }
-        async function saveSettings() {
-            const url = document.getElementById('apiUrlInput').value.trim();
-            if (url && !/^https:\/\/script\.google(usercontent)?\.com\//.test(url)) {
-                showToast('Apps Script 웹 앱 URL(https://script.google.com/macros/s/.../exec)을 입력하세요.', 5000);
-                return;
-            }
+        async function submitChangePassword(e) {
+            e.preventDefault();
+            const oldPw = document.getElementById('pwOld').value;
+            const newPw = document.getElementById('pwNew').value;
+            const err = document.getElementById('pwChangeError');
+            const fail = m => { err.innerText = m; err.classList.remove('hidden'); };
+            if (newPw !== document.getElementById('pwNew2').value) return fail('새 비밀번호가 서로 다릅니다.');
+            if (newPw.length < 6) return fail('새 비밀번호는 6자 이상이어야 합니다.');
             try {
-                if (url && url !== SHEET_API_URL) localStorage.setItem(API_URL_KEY, url);
-                else localStorage.removeItem(API_URL_KEY);
-            } catch (e) { /* 무시 */ }
-            closeModal('settingsModal');
-            updateSaveTargetLabel();
-            if (isDirty()) { showToast('연결 설정이 저장되었습니다. 수정 중인 내용은 그대로 유지됩니다.'); return; }
-            await loadData();
-            showToast('연결 설정이 저장되었습니다.');
+                const res = await rpc('esg_change_password', { p_old: oldPw, p_new: newPw });
+                if (!res.ok) return fail(res.message || '변경하지 못했습니다.');
+                setPassword(newPw);
+                closeModal('settingsModal');
+                showToast('관리자 비밀번호가 변경되었습니다.');
+            } catch (ex) {
+                fail('변경하지 못했습니다: ' + ex.message);
+            }
         }
         function clearPassword() {
             setPassword('');
             showToast('이 브라우저에 기억된 관리자 비밀번호를 지웠습니다.');
         }
         function setDataSourceLabel() {
-            document.getElementById('dataSourceLabel').innerText = `데이터: ${dataSource}${sheetVersion !== null && sheetUpdatedAt ? ` · 마지막 저장 ${sheetUpdatedAt}` : ''}`;
+            document.getElementById('dataSourceLabel').innerText = `데이터: ${dataSource}${dbVersion !== null && dbUpdatedAt ? ` · 마지막 저장 ${dbUpdatedAt}` : ''}`;
         }
         function updateSaveTargetLabel() {
             const el = document.getElementById('saveTargetLabel');
-            if (getApiUrl()) {
+            if (dbVersion !== null) {
                 el.className = 'text-xs mt-1 font-bold text-emerald-700';
-                el.innerText = `저장 위치: 구글 시트${sheetVersion !== null ? ` (버전 ${sheetVersion}${sheetUpdatedAt ? ', 마지막 저장 ' + sheetUpdatedAt : ''})` : ''}`;
+                el.innerText = `저장 위치: Supabase 데이터베이스 (버전 ${dbVersion}${dbUpdatedAt ? ', 마지막 저장 ' + dbUpdatedAt : ''})`;
             } else {
                 el.className = 'text-xs mt-1 font-bold text-amber-700';
-                el.innerText = '구글 시트 연결이 설정되지 않았습니다. [연결 설정]에서 웹 앱 URL을 입력하세요.';
+                el.innerText = '데이터베이스에 연결되지 않아 백업 데이터를 표시 중입니다.';
             }
         }
         function showLoadError(message) {
@@ -699,27 +715,23 @@
         }
 
         // =====================================================================
-        // 데이터 로드: 구글 시트 → (실패 시) 백업 XML
+        // 데이터 로드: Supabase → (실패 시) 백업 XML
         // =====================================================================
         async function loadData() {
             document.getElementById('loadErrorBanner').classList.add('hidden');
-            if (getApiUrl()) {
-                try {
-                    const data = await apiGet();
-                    sheetVersion = Number.isFinite(Number(data.version)) ? Number(data.version) : 0;
-                    sheetUpdatedAt = data.updatedAt || '';
-                    applyData(normalizeSheetData(data), '구글 시트');
-                    updateSaveTargetLabel();
-                    return;
-                } catch (e) {
-                    console.error('구글 시트 로드 실패:', e);
-                    showLoadError(`구글 시트에서 데이터를 불러오지 못했습니다 (${e.message}). 잠시 후 새로고침하세요. 지금은 백업 데이터를 표시합니다.`);
-                }
-            } else {
-                showLoadError('구글 시트 연결(웹 앱 URL)이 설정되지 않아 백업 데이터를 표시합니다. 관리자 입력 → [연결 설정]에서 URL을 입력하세요.');
+            try {
+                const data = await apiGet();
+                dbVersion = Number.isFinite(Number(data.version)) ? Number(data.version) : 0;
+                dbUpdatedAt = data.updatedAt || '';
+                applyData(normalizeData(data), 'Supabase 데이터베이스');
+                updateSaveTargetLabel();
+                return;
+            } catch (e) {
+                console.error('DB 로드 실패:', e);
+                showLoadError(`데이터베이스에서 데이터를 불러오지 못했습니다 (${e.message}). 잠시 후 새로고침하세요. 지금은 백업 데이터를 표시합니다.`);
             }
-            sheetVersion = null;
-            sheetUpdatedAt = '';
+            dbVersion = null;
+            dbUpdatedAt = '';
             try {
                 const r = await fetch(`${BACKUP_XML_PATH}?v=${Date.now()}`, { cache: 'no-store' });
                 if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -740,7 +752,7 @@
                     indicators = data.indicators; issues = data.issues; renumber();
                     document.getElementById('loadErrorBanner').classList.add('hidden');
                     renderAll();
-                    showToast(`${file.name}에서 ${indicators.length}개 지표를 불러왔습니다. [변경사항 반영]을 누르면 구글 시트에 저장됩니다.`, 5000);
+                    showToast(`${file.name}에서 ${indicators.length}개 지표를 불러왔습니다. [변경사항 반영]을 누르면 데이터베이스에 저장됩니다.`, 5000);
                 } catch (e) {
                     showToast('XML 파일을 읽을 수 없습니다: ' + e.message, 5000);
                 }
@@ -1189,26 +1201,26 @@
                 const item = indicators.find(i => i.id === arg);
                 if (!item) return;
                 title.innerText = '지표 삭제';
-                msg.innerText = `[${item.code || '-'}] ${item.name} › ${item.detail} (${item.dept}) 지표를 삭제하시겠습니까?\n삭제 후 [변경사항 반영]을 눌러야 구글 시트에 저장됩니다.`;
+                msg.innerText = `[${item.code || '-'}] ${item.name} › ${item.detail} (${item.dept}) 지표를 삭제하시겠습니까?\n삭제 후 [변경사항 반영]을 눌러야 데이터베이스에 저장됩니다.`;
                 ok.innerText = '삭제';
                 ok.onclick = () => { closeModal('confirmModal'); deleteIndicator(arg); };
             } else if (kind === 'revert') {
                 title.innerText = '변경 취소';
-                msg.innerText = '저장하지 않은 모든 수정 내용을 버리고, 구글 시트의 최신 데이터를 다시 불러오시겠습니까?';
+                msg.innerText = '저장하지 않은 모든 수정 내용을 버리고, 데이터베이스의 최신 데이터를 다시 불러오시겠습니까?';
                 ok.innerText = '다시 불러오기';
                 ok.onclick = async () => {
                     closeModal('confirmModal');
                     await loadData();
-                    showToast('구글 시트의 최신 데이터를 다시 불러왔습니다.');
+                    showToast('데이터베이스의 최신 데이터를 다시 불러왔습니다.');
                 };
             } else if (kind === 'conflict') {
                 title.innerText = '다른 사용자가 먼저 저장함';
-                msg.innerText = `다른 사용자가 ${arg && arg.updatedAt ? arg.updatedAt + '에 ' : ''}구글 시트를 먼저 수정했습니다.\n\n· [내 내용으로 덮어쓰기]: 내 화면의 데이터로 시트 전체를 바꿉니다 (상대방 수정 내용은 사라짐).\n· [취소] 후 [변경 취소]: 최신 데이터를 불러옵니다 (내 수정 내용은 사라짐).`;
+                msg.innerText = `다른 사용자가 ${arg && arg.updatedAt ? arg.updatedAt + '에 ' : ''}데이터를 먼저 수정했습니다.\n\n· [내 내용으로 덮어쓰기]: 내 화면의 데이터로 시트 전체를 바꿉니다 (상대방 수정 내용은 사라짐).\n· [취소] 후 [변경 취소]: 최신 데이터를 불러옵니다 (내 수정 내용은 사라짐).`;
                 ok.innerText = '내 내용으로 덮어쓰기';
                 ok.onclick = () => { closeModal('confirmModal'); saveAdminData(true); };
             } else if (kind === 'overwrite') {
-                title.innerText = '구글 시트 덮어쓰기';
-                msg.innerText = '현재 화면의 데이터는 구글 시트에서 불러온 것이 아닙니다 (백업 파일 또는 불러온 XML).\n이 데이터로 구글 시트 전체를 덮어쓰시겠습니까?';
+                title.innerText = '데이터베이스 덮어쓰기';
+                msg.innerText = '현재 화면의 데이터는 데이터베이스에서 불러온 것이 아닙니다 (백업 파일 또는 불러온 XML).\n이 데이터로 데이터베이스 전체를 덮어쓰시겠습니까?';
                 ok.innerText = '덮어쓰기';
                 ok.onclick = () => { closeModal('confirmModal'); saveAdminData(true); };
             }
@@ -1216,7 +1228,7 @@
             openModal('confirmModal');
         }
 
-        // --- 변경사항 반영: 구글 시트 저장 ---
+        // --- 변경사항 반영: Supabase 저장 ---
         function triggerDownload(content, filename, type) {
             const blob = new Blob([content], { type });
             const url = URL.createObjectURL(blob);
@@ -1234,21 +1246,16 @@
         async function saveAdminData(force = false) {
             // 입력 중인 칸의 값이 반영되도록 포커스 해제
             if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-            if (!getApiUrl()) {
-                showToast('구글 시트 연결이 설정되지 않았습니다. [연결 설정]에서 웹 앱 URL을 입력하세요.', 5000);
-                openSettingsModal();
-                return;
-            }
-            if (!force && sheetVersion === null) { openConfirm('overwrite'); return; }
+            if (!force && dbVersion === null) { openConfirm('overwrite'); return; }
 
             const btn = document.getElementById('saveBtn');
             btn.disabled = true;
             btn.classList.add('opacity-60');
-            showToast('구글 시트에 저장 중...', 15000);
+            showToast('데이터베이스에 저장 중...', 15000);
             try {
                 const res = await apiPost({
                     action: 'save', password: getPassword(), force,
-                    baseVersion: force ? null : sheetVersion,
+                    baseVersion: force ? null : dbVersion,
                     indicators, issues
                 });
                 if (!res.ok) {
@@ -1266,15 +1273,15 @@
                     }
                     throw new Error(res.message || res.error);
                 }
-                sheetVersion = res.version;
-                sheetUpdatedAt = res.updatedAt || '';
+                dbVersion = res.version;
+                dbUpdatedAt = res.updatedAt || '';
                 savedSnapshot = snapshot();
                 setDataSourceLabel();
                 updateDirtyBadge();
                 updateSaveTargetLabel();
                 renderDashboard();
                 switchMode('dashboard');
-                showToast('구글 시트에 저장되었습니다. 전직원 현황판에 바로 반영됩니다.', 4500);
+                showToast('데이터베이스에 저장되었습니다. 전직원 현황판에 바로 반영됩니다.', 4500);
             } catch (e) {
                 console.error(e);
                 showToast(`저장 실패: ${e.message} — 수정 내용은 화면에 남아 있습니다. 필요하면 [XML 백업]으로 내려받아 두세요.`, 7000);
