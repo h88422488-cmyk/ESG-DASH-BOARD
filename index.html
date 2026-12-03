@@ -184,9 +184,6 @@
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <span id="dirtyBadge" class="hidden text-xs font-black px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300 whitespace-nowrap"></span>
-                        <button onclick="openSettingsModal()" title="관리자 비밀번호 변경" class="px-3 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 flex items-center gap-1.5">
-                            <i data-lucide="key-round" class="w-4 h-4"></i><span>비밀번호 변경</span>
-                        </button>
                         <button onclick="document.getElementById('xmlFileInput').click()" title="백업 XML 파일의 데이터를 화면으로 불러옵니다" class="px-3 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 flex items-center gap-1.5">
                             <i data-lucide="upload" class="w-4 h-4"></i><span>XML 불러오기</span>
                         </button>
@@ -380,51 +377,6 @@
         </div>
     </div>
 
-    <!-- 관리자 비밀번호 변경 모달 -->
-    <div id="settingsModal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
-        <form onsubmit="submitChangePassword(event)" class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4 text-sm max-h-[90vh] overflow-y-auto">
-            <div class="flex justify-between items-center">
-                <h3 class="text-lg font-black text-slate-900">관리자 비밀번호 변경</h3>
-                <button type="button" onclick="closeModal('settingsModal')" class="p-2 text-slate-500 hover:text-slate-900 rounded-xl hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
-            </div>
-            <p class="text-slate-600 leading-relaxed">저장할 때 입력하는 관리자 비밀번호를 바꿉니다. 바꾼 비밀번호는 모든 관리자에게 적용되니, 함께 쓰는 담당자에게도 알려 주세요.</p>
-            <label class="block font-bold text-slate-700">현재 비밀번호
-                <input id="pwOld" type="password" class="admin-input mt-1" autocomplete="current-password" required>
-            </label>
-            <label class="block font-bold text-slate-700">새 비밀번호 (6자 이상)
-                <input id="pwNew" type="password" class="admin-input mt-1" autocomplete="new-password" minlength="6" required>
-            </label>
-            <label class="block font-bold text-slate-700">새 비밀번호 확인
-                <input id="pwNew2" type="password" class="admin-input mt-1" autocomplete="new-password" minlength="6" required>
-            </label>
-            <p id="pwChangeError" class="hidden text-rose-700 font-bold text-xs"></p>
-            <div class="flex justify-between gap-2 pt-2 border-t border-slate-200">
-                <button type="button" onclick="clearPassword()" class="px-3 py-2 rounded-xl font-bold bg-slate-100 text-slate-700 hover:bg-slate-200" title="이 브라우저에 기억된 비밀번호를 지웁니다">기억된 비밀번호 지우기</button>
-                <div class="flex gap-2">
-                    <button type="button" onclick="closeModal('settingsModal')" class="px-4 py-2 rounded-xl font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">취소</button>
-                    <button type="submit" class="px-4 py-2 rounded-xl font-extrabold bg-blue-700 text-white hover:bg-blue-800">변경</button>
-                </div>
-            </div>
-        </form>
-    </div>
-
-    <!-- 관리자 비밀번호 모달 -->
-    <div id="passwordModal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
-        <form onsubmit="submitPassword(event)" class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4 text-sm">
-            <div class="flex items-center gap-3">
-                <div class="p-2 bg-blue-100 text-blue-800 rounded-xl"><i data-lucide="lock" class="w-5 h-5"></i></div>
-                <h3 class="text-lg font-black text-slate-900">관리자 비밀번호</h3>
-            </div>
-            <p class="text-slate-600">데이터베이스에 저장하려면 관리자 비밀번호를 입력하세요.</p>
-            <input id="passwordInput" type="password" class="admin-input" autocomplete="current-password" placeholder="비밀번호">
-            <p id="passwordError" class="hidden text-rose-700 font-bold text-xs"></p>
-            <div class="flex justify-end gap-2">
-                <button type="button" onclick="closeModal('passwordModal')" class="px-4 py-2 rounded-xl font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">취소</button>
-                <button type="submit" class="px-4 py-2 rounded-xl font-extrabold bg-blue-700 text-white hover:bg-blue-800">저장하기</button>
-            </div>
-        </form>
-    </div>
-
     <!-- 확인 모달 (공용) -->
     <div id="confirmModal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
@@ -452,10 +404,9 @@
         // =====================================================================
         // 설정
         // =====================================================================
-        // Supabase 프로젝트 정보 (공개용 publishable 키: 조회만 가능, 저장은 관리자 비밀번호 필요)
+        // Supabase 프로젝트 정보 (공개용 publishable 키: 조회와 esg_save 함수 호출만 가능)
         const SUPABASE_URL = 'https://qoucjqmdlltizpqrywpj.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_cp-6jXHtoemkmqqeKALrAA_prKK4MOL';
-        const PASSWORD_KEY = 'daejeon_esg_admin_password';    // 관리자 비밀번호 (탭을 닫으면 삭제)
         const BACKUP_XML_PATH = 'data/esg-data.xml';           // DB 연결 실패 시 표시할 백업 데이터
 
         const FIELDS = ['seq', 'area', 'code', 'name', 'detail', 'unit', 'direction', 'agg', 'period', 'target', 'q1', 'q2', 'q3', 'q4', 'status', 'dept'];
@@ -610,13 +561,7 @@
         // =====================================================================
         // Supabase 연동 (DB 함수 호출)
         // =====================================================================
-        function getPassword() {
-            try { return sessionStorage.getItem(PASSWORD_KEY) || ''; } catch (e) { return ''; }
-        }
-        function setPassword(pw) {
-            try { if (pw) sessionStorage.setItem(PASSWORD_KEY, pw); else sessionStorage.removeItem(PASSWORD_KEY); } catch (e) { /* 무시 */ }
-        }
-        // public.esg_get_all / esg_save / esg_change_password 함수 호출
+        // public.esg_get_all / esg_save 함수 호출
         async function rpc(fn, args = {}) {
             const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
                 method: 'POST',
@@ -638,7 +583,6 @@
         }
         async function apiPost(payload) {
             return rpc('esg_save', {
-                p_password: payload.password,
                 p_base_version: payload.baseVersion,
                 p_force: !!payload.force,
                 p_indicators: payload.indicators,
@@ -667,35 +611,6 @@
             return { indicators: inds, issues: iss };
         }
 
-        // --- 관리자 비밀번호 변경 ---
-        function openSettingsModal() {
-            ['pwOld', 'pwNew', 'pwNew2'].forEach(id => { document.getElementById(id).value = ''; });
-            document.getElementById('pwChangeError').classList.add('hidden');
-            openModal('settingsModal');
-            document.getElementById('pwOld').focus();
-        }
-        async function submitChangePassword(e) {
-            e.preventDefault();
-            const oldPw = document.getElementById('pwOld').value;
-            const newPw = document.getElementById('pwNew').value;
-            const err = document.getElementById('pwChangeError');
-            const fail = m => { err.innerText = m; err.classList.remove('hidden'); };
-            if (newPw !== document.getElementById('pwNew2').value) return fail('새 비밀번호가 서로 다릅니다.');
-            if (newPw.length < 6) return fail('새 비밀번호는 6자 이상이어야 합니다.');
-            try {
-                const res = await rpc('esg_change_password', { p_old: oldPw, p_new: newPw });
-                if (!res.ok) return fail(res.message || '변경하지 못했습니다.');
-                setPassword(newPw);
-                closeModal('settingsModal');
-                showToast('관리자 비밀번호가 변경되었습니다.');
-            } catch (ex) {
-                fail('변경하지 못했습니다: ' + ex.message);
-            }
-        }
-        function clearPassword() {
-            setPassword('');
-            showToast('이 브라우저에 기억된 관리자 비밀번호를 지웠습니다.');
-        }
         function setDataSourceLabel() {
             document.getElementById('dataSourceLabel').innerText = `데이터: ${dataSource}${dbVersion !== null && dbUpdatedAt ? ` · 마지막 저장 ${dbUpdatedAt}` : ''}`;
         }
@@ -1242,7 +1157,6 @@
             showToast('현재 데이터가 esg-data.xml 백업 파일로 다운로드되었습니다.');
         }
 
-        let pendingForce = false;
         async function saveAdminData(force = false) {
             // 입력 중인 칸의 값이 반영되도록 포커스 해제
             if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
@@ -1254,18 +1168,11 @@
             showToast('데이터베이스에 저장 중...', 15000);
             try {
                 const res = await apiPost({
-                    action: 'save', password: getPassword(), force,
+                    force,
                     baseVersion: force ? null : dbVersion,
                     indicators, issues
                 });
                 if (!res.ok) {
-                    if (res.error === 'unauthorized') {
-                        const hadPassword = !!getPassword();
-                        setPassword('');
-                        document.getElementById('toastBanner').classList.add('hidden');
-                        openPasswordModal(force, hadPassword ? '비밀번호가 올바르지 않습니다. 다시 입력하세요.' : '');
-                        return;
-                    }
                     if (res.error === 'conflict') {
                         document.getElementById('toastBanner').classList.add('hidden');
                         openConfirm('conflict', res);
@@ -1289,25 +1196,6 @@
                 btn.disabled = false;
                 btn.classList.remove('opacity-60');
             }
-        }
-
-        // --- 관리자 비밀번호 입력 ---
-        function openPasswordModal(force, errorMsg) {
-            pendingForce = !!force;
-            const err = document.getElementById('passwordError');
-            err.innerText = errorMsg || '';
-            err.classList.toggle('hidden', !errorMsg);
-            document.getElementById('passwordInput').value = '';
-            openModal('passwordModal');
-            document.getElementById('passwordInput').focus();
-        }
-        function submitPassword(e) {
-            e.preventDefault();
-            const pw = document.getElementById('passwordInput').value;
-            if (!pw) return;
-            setPassword(pw);
-            closeModal('passwordModal');
-            saveAdminData(pendingForce);
         }
 
         // =====================================================================

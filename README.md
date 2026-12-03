@@ -12,11 +12,11 @@ data/esg-data.xml     백업 데이터 (데이터베이스에 연결하지 못�
 
 ```
 전직원 브라우저 ──조회──────────────────────▶ Supabase  esg_get_all()  ─▶ esg_indicators / esg_issues / esg_meta
-관리자 브라우저 ──저장 (관리자 비밀번호)────▶ Supabase  esg_save()     ─▶ 〃  (+ 저장 이력 private.esg_history)
+관리자 브라우저 ──저장 (비밀번호 없음)──────▶ Supabase  esg_save()     ─▶ 〃  (+ 저장 이력 private.esg_history)
 ```
 
 - 직원들은 사이트 주소만 열면 데이터베이스의 최신 데이터를 봅니다 (로그인·토큰·별도 설정 없음).
-- 관리자는 **변경사항 반영**을 누르고 관리자 비밀번호만 입력하면 바로 저장됩니다. 다른 설정은 필요 없습니다.
+- **변경사항 반영**을 누르면 비밀번호 없이 바로 저장됩니다. 다른 설정은 필요 없습니다.
 - 두 사람이 동시에 수정하면, 늦게 저장한 사람에게 "다른 사용자가 먼저 저장함" 안내가 나옵니다 (덮어쓰기 또는 최신 데이터 불러오기 선택).
 - 저장할 때마다 저장 직전 데이터가 `private.esg_history`에 보관되어, 실수로 지웠을 때 복구할 수 있습니다.
 
@@ -32,54 +32,52 @@ data/esg-data.xml     백업 데이터 (데이터베이스에 연결하지 못�
 | `esg_indicators` | ID, 연번, 분야(E/S/G), 지표번호, 지표명, 세부내용, 단위, 방향성, 집계, 주기, 연간목표, 1~4분기, 상태, 소관부서 |
 | `esg_issues` | ID, 발생일, 영역, 이슈·리스크 내용, 조치 내용, 담당 부서 |
 | `esg_meta` | 데이터 버전, 마지막 저장 시각 (자동 기록) |
-| `private.esg_admin` | 관리자 비밀번호 (bcrypt 해시, API로 노출되지 않음) |
 | `private.esg_history` | 저장 직전 데이터 사본 (복구용, API로 노출되지 않음) |
 
-보안
-- 누구나 **조회**만 가능합니다. 테이블에 직접 쓰기는 막혀 있고, 저장은 관리자 비밀번호를 확인하는 `esg_save` 함수로만 됩니다.
-- 비밀번호가 틀리면 1초 지연 후 거절합니다 (무차별 대입 방지).
+보안 / 주의
+- **사이트 주소를 아는 누구나 저장할 수 있습니다** (비밀번호 없음). 사이트 주소를 외부에 공유하지 마세요.
+- 테이블을 직접 수정할 수는 없고, 저장은 `esg_save` 함수로만 됩니다. 지표가 0개인 데이터는 저장을 거절해 전체 삭제를 막습니다.
+- 누가 데이터를 망가뜨려도 저장 이력(`private.esg_history`)에서 복구할 수 있습니다 (아래 4번).
 
-## 2. 관리자 비밀번호
-
-- 사이트 → **관리자 입력** → 상단 **비밀번호 변경**에서 바꿉니다 (현재 비밀번호 필요, 6자 이상).
-- 바꾼 비밀번호는 모든 관리자에게 적용됩니다. 한 번 입력한 비밀번호는 탭을 닫을 때까지 기억됩니다 (**기억된 비밀번호 지우기**로 즉시 삭제).
-- 비밀번호를 잊었을 때: Supabase 대시보드 → **SQL Editor**에서 실행
-
-  ```sql
-  update private.esg_admin
-     set password_hash = extensions.crypt('새비밀번호', extensions.gen_salt('bf')), updated_at = now()
-   where id = 1;
-  ```
-
-## 3. GitHub Pages로 공개하기
+## 2. GitHub Pages로 공개하기
 
 1. 저장소 **Settings → Pages**
 2. **Source: Deploy from a branch**, 브랜치와 폴더 `/ (root)` 선택 후 저장
 3. 1~2분 뒤 `https://<계정>.github.io/ESG-DASH-BOARD/` 로 접속
 
-## 4. 관리자 입력 사용법
+## 3. 관리자 입력 사용법
 
 - **지표 추가**: `+ 지표 추가` → 분야·지표번호·지표명·세부내용·단위·소관부서·방향성·목표 등 입력
 - **지표 편집/삭제**: 각 행 오른쪽 `관리` 열의 연필(상세 편집) / 휴지통(삭제)
 - **실적 입력**: 표에서 목표·1~4분기 수치를 바로 수정하면 현재상태가 자동 계산됩니다
-- **변경사항 반영**: 데이터베이스에 저장 (처음 한 번 관리자 비밀번호 입력)
+- **변경사항 반영**: 데이터베이스에 저장 (비밀번호 없이 바로 저장)
 - **변경 취소**: 저장하지 않은 수정 내용을 버리고 데이터베이스의 최신 데이터를 다시 불러옵니다
 - **XML 백업 / XML 불러오기**: 현재 데이터를 파일로 내려받거나, 백업 파일을 화면으로 불러옵니다
 
 Supabase 대시보드의 **Table Editor**에서 데이터를 직접 볼 수도 있습니다 (수정은 사이트의 관리자 입력 사용을 권장).
 
-## 5. 저장 이력에서 복구하기
+## 4. 저장 이력에서 복구하기
 
-Supabase **SQL Editor**에서 이력을 확인합니다.
+Supabase 대시보드 → **SQL Editor**에서 실행합니다.
 
-```sql
-select id, version, saved_at, jsonb_array_length(indicators) as 지표수 from private.esg_history order by id desc;
-```
+1. 이력 확인 (저장할 때마다 저장 **직전** 데이터가 한 줄씩 쌓입니다)
 
-## 6. 문제 해결
+   ```sql
+   select id, version, saved_at, jsonb_array_length(indicators) as 지표수 from private.esg_history order by id desc;
+   ```
+
+2. 되돌릴 시점의 `id`를 골라 아래 `123`을 바꿔 실행 (현재 데이터도 이력에 남으므로 다시 되돌릴 수 있습니다)
+
+   ```sql
+   select public.esg_save(null, true,
+     (select indicators from private.esg_history where id = 123),
+     (select coalesce(jsonb_agg(x - 'issue_date' || jsonb_build_object('date', coalesce(x->>'issue_date', ''))), '[]'::jsonb)
+        from private.esg_history h, jsonb_array_elements(h.issues) x where h.id = 123));
+   ```
+
+## 5. 문제 해결
 
 | 증상 | 확인할 것 |
 |---|---|
 | "데이터베이스에서 데이터를 불러오지 못했습니다" | Supabase 프로젝트가 일시 정지(무료 요금제는 7일 미사용 시 정지)되지 않았는지 대시보드에서 확인 → **Restore** |
-| 저장 시 비밀번호가 계속 틀리다고 나옴 | 위 "비밀번호를 잊었을 때" 방법으로 재설정 |
 | 저장 시 "다른 사용자가 먼저 저장함" | 다른 관리자가 먼저 저장한 것. 최신 데이터를 불러오거나 내 내용으로 덮어쓰기 선택 |

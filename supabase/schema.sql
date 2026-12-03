@@ -1,10 +1,7 @@
 -- =============================================================================
 -- 대전도시공사 ESG 대시보드 - Supabase 데이터베이스 구성
 -- (이미 Supabase 프로젝트에 적용되어 있음. 새 프로젝트를 만들 때만 SQL Editor에서 실행)
---
--- 새 프로젝트에 적용한 뒤 관리자 비밀번호를 한 번 등록해야 저장이 됩니다:
---   insert into private.esg_admin (id, password_hash)
---   values (1, extensions.crypt('원하는비밀번호', extensions.gen_salt('bf')));
+-- 저장은 비밀번호 없이 누구나 가능 (esg_save 함수). 저장 직전 데이터는 private.esg_history에 보관.
 -- =============================================================================
 
 -- ESG 대시보드 테이블
@@ -47,7 +44,7 @@ create table public.esg_meta (
 comment on table public.esg_meta is '데이터 버전(동시 저장 충돌 확인용)과 마지막 저장 시각';
 insert into public.esg_meta (id, version) values (1, 0);
 
--- 읽기: 누구나 / 쓰기: esg_save 함수로만
+-- 읽기: 누구나 / 쓰기: esg_save 함수로만 (테이블 직접 수정 불가)
 alter table public.esg_indicators enable row level security;
 alter table public.esg_issues     enable row level security;
 alter table public.esg_meta       enable row level security;
@@ -56,15 +53,9 @@ create policy "누구나 조회" on public.esg_issues     for select to anon, au
 create policy "누구나 조회" on public.esg_meta       for select to anon, authenticated using (true);
 revoke insert, update, delete, truncate on public.esg_indicators, public.esg_issues, public.esg_meta from anon, authenticated;
 
--- API로 노출되지 않는 비공개 스키마: 관리자 비밀번호 해시, 저장 이력
+-- API로 노출되지 않는 비공개 스키마: 저장 이력
 create schema if not exists private;
 revoke all on schema private from public, anon, authenticated;
-
-create table private.esg_admin (
-  id            integer primary key default 1 check (id = 1),
-  password_hash text not null,
-  updated_at    timestamptz not null default now()
-);
 
 create table private.esg_history (
   id          bigint generated always as identity primary key,
@@ -103,28 +94,13 @@ as $$
   );
 $$;
 
--- 비밀번호 확인 (내부용)
-create or replace function private.esg_check_password(p_password text)
-returns boolean
-language sql
-stable
-security definer
-set search_path = ''
-as $$
-  select exists (
-    select 1 from private.esg_admin a
-    where a.id = 1 and a.password_hash = extensions.crypt(coalesce(p_password, ''), a.password_hash)
-  );
-$$;
-revoke all on function private.esg_check_password(text) from public, anon, authenticated;
-
--- 전체 저장 (관리자 비밀번호 필요)
+-- 전체 저장 (비밀번호 없음). p_password는 예전 화면 호환용으로 받기만 하고 쓰지 않음
 create or replace function public.esg_save(
-  p_password     text,
   p_base_version integer,
   p_force        boolean,
   p_indicators   jsonb,
-  p_issues       jsonb
+  p_issues       jsonb,
+  p_password     text default null
 )
 returns jsonb
 language plpgsql
@@ -135,13 +111,12 @@ declare
   v_meta public.esg_meta%rowtype;
   v_now  timestamptz := now();
 begin
-  if not private.esg_check_password(p_password) then
-    perform pg_sleep(1);  -- 무차별 대입 지연
-    return jsonb_build_object('ok', false, 'error', 'unauthorized', 'message', '관리자 비밀번호가 올바르지 않습니다.');
-  end if;
-
   if jsonb_typeof(p_indicators) is distinct from 'array' or jsonb_typeof(p_issues) is distinct from 'array' then
     return jsonb_build_object('ok', false, 'error', 'bad_request', 'message', '지표/이슈 데이터 형식이 올바르지 않습니다.');
+  end if;
+  -- 실수·악의로 전체가 지워지는 것 방지
+  if jsonb_array_length(p_indicators) = 0 then
+    return jsonb_build_object('ok', false, 'error', 'bad_request', 'message', '지표가 하나도 없어 저장하지 않았습니다.');
   end if;
 
   select * into v_meta from public.esg_meta where id = 1 for update;
@@ -188,32 +163,8 @@ begin
     'updatedAt', to_char(v_now at time zone 'Asia/Seoul', 'YYYY-MM-DD HH24:MI:SS'));
 end;
 $$;
-
--- 관리자 비밀번호 변경 (현재 비밀번호 필요)
-create or replace function public.esg_change_password(p_old text, p_new text)
-returns jsonb
-language plpgsql
-security definer
-set search_path = ''
-as $$
-begin
-  if not private.esg_check_password(p_old) then
-    perform pg_sleep(1);
-    return jsonb_build_object('ok', false, 'error', 'unauthorized', 'message', '현재 비밀번호가 올바르지 않습니다.');
-  end if;
-  if length(coalesce(p_new, '')) < 6 then
-    return jsonb_build_object('ok', false, 'error', 'bad_request', 'message', '새 비밀번호는 6자 이상이어야 합니다.');
-  end if;
-  update private.esg_admin
-     set password_hash = extensions.crypt(p_new, extensions.gen_salt('bf')), updated_at = now()
-   where id = 1;
-  return jsonb_build_object('ok', true);
-end;
-$$;
+revoke all on function public.esg_save(integer, boolean, jsonb, jsonb, text) from public;
+grant execute on function public.esg_save(integer, boolean, jsonb, jsonb, text) to anon, authenticated;
 
 revoke all on function public.esg_get_all() from public;
-revoke all on function public.esg_save(text, integer, boolean, jsonb, jsonb) from public;
-revoke all on function public.esg_change_password(text, text) from public;
 grant execute on function public.esg_get_all() to anon, authenticated;
-grant execute on function public.esg_save(text, integer, boolean, jsonb, jsonb) to anon, authenticated;
-grant execute on function public.esg_change_password(text, text) to anon, authenticated;
